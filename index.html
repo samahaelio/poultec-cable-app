@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poultec Cable Calculator - Broiler</title>
+<style>:root{--navy:#1f3864;--navy2:#2f4f86;--bg:#f4f6fa;--card:#fff;--line:#d9dee8;--txt:#1b2230;--mut:#5d6879;--yellow:#fff9c4;--red:#c00000;--redbg:#fde7e3;--grey:#e9ebef;--ok:#1b7a3a;--okbg:#e4f4e8;--out:#e2efda}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Arial,Helvetica,sans-serif;color:var(--txt);background:var(--bg)}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 18px;flex-wrap:wrap}
+header img{height:38px;background:#fff;border-radius:4px;padding:2px 6px}
+header h1{font-size:17px;margin:0;font-weight:600}
+header .sp{flex:1}
+button,select,input{font:inherit}
+button{background:#fff;color:var(--navy);border:1px solid #fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{background:#e8eefb}
+header button{background:transparent;color:#fff;border-color:#8ea3cc}
+header button:hover{background:var(--navy2)}
+nav{display:flex;gap:2px;background:#e6eaf3;padding:0 14px;border-bottom:1px solid var(--line)}
+nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px;color:var(--mut)}
+nav button.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+main{padding:16px 18px;max-width:1500px;margin:0 auto}
+.dash{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.dash{grid-template-columns:1fr}}
+.sticky{position:sticky;top:10px}
+details.card,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.card>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--navy);list-style:none}
+details.card>summary::before{content:"\25B8  ";color:var(--mut)}
+details.card[open]>summary::before{content:"\25BE  "}
+.body{padding:4px 14px 12px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) 170px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #eef0f4}
+.row:first-child{border-top:0}
+.row .lbl small{display:block;color:var(--mut);font-size:12px}
+.row .lbl .u{color:var(--mut)}
+.in{width:100%;padding:5px 7px;border:1px solid #b9c2d3;border-radius:5px;background:var(--yellow);text-align:center}
+input.in[type=text]{text-align:left}
+.in:focus{outline:2px solid #7aa2e8;outline-offset:0}
+.in.bad{background:var(--redbg);border-color:var(--red)}
+.in.off{background:var(--grey);color:#9aa3b2}
+.calc{font-weight:600;text-align:center;padding:5px}
+.calc.bad{background:var(--redbg);color:var(--red);border-radius:5px}
+table{border-collapse:collapse;width:100%}
+.tbl{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:right;white-space:nowrap}
+th{background:var(--navy);color:#fff;text-align:center;font-weight:600;white-space:normal}
+td.l,th.l{text-align:left}
+tr.sec td{background:#d9e1f2;font-weight:600;text-align:left}
+tr.tot td{background:#e7e6e6;font-weight:700}
+td.ord{background:var(--out);font-weight:700}
+.tbl.tin td{padding:2px 4px}
+.tbl.tin th{font-size:12px}
+.hint{color:var(--mut);font-size:12px;margin:6px 0}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.metric{background:#eef2fa;border-radius:8px;padding:10px 12px}
+.metric b{display:block;font-size:20px;color:var(--navy)}
+.metric span{color:var(--mut);font-size:12px}
+.badge{display:inline-block;padding:3px 9px;border-radius:12px;font-weight:600;font-size:12px}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.bad{background:var(--redbg);color:var(--red)}
+.warn{color:var(--red);font-weight:600;margin:6px 0}
+.summ td,.summ th{padding:3px 8px}
+.settings .row{grid-template-columns:minmax(0,1.4fr) 120px 60px}
+textarea.in{text-align:left;height:90px}
+.pill{font-size:12px;color:var(--mut)}
+@media print{header,nav,.noprint,.dash>div:first-child{display:none!important}.dash{display:block}main{padding:0}.sticky{position:static}
+ body{background:#fff}.card{border:0}.printhead{display:block!important}}
+.printhead{display:none;margin-bottom:8px}
+
+.chip2{background:#2f4f86;border-radius:14px;padding:3px 12px;font-size:13px}
+.xbtn{margin-left:6px;padding:2px 9px;font-size:12px}
+.pbtn{background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:6px;padding:5px 12px;cursor:pointer}
+.pbtn:hover{background:var(--navy2)}
+.pbtn2{background:#fff;color:var(--navy);border:1px solid #b9c2d3;border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer}
+.pbtn2.del{color:var(--red);border-color:#e3b0a9}
+tr.cur td{background:#eef6ff}
+
+/* sign-in, user, saved state, banners, activity */
+#auth{position:fixed;inset:0;background:#eef2f8;display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+#auth[hidden]{display:none}
+body.locked>header button,body.locked>nav,body.locked>main{visibility:hidden}
+.authbox{background:#fff;border:1px solid #d9dee8;border-radius:12px;padding:28px 30px;width:100%;max-width:380px;box-shadow:0 8px 30px rgba(31,56,100,.12)}
+.authbox img{height:44px;display:block;margin:0 auto 10px}
+.authbox h2{margin:0 0 16px;text-align:center;color:var(--navy);font-size:18px}
+.authbox label{display:block;font-size:13px;color:#5d6879;margin:0 0 10px}
+.authbox input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border:1px solid #c7cfdd;border-radius:7px;font:inherit}
+.authbox .pbtn{width:100%;padding:10px;margin-top:6px}
+.authbox p{margin:10px 0 0;font-size:13px;text-align:center}
+.amsg{color:#b3261e;min-height:1em}.amsg.ok{color:#1b7a3d}
+#user{display:flex;align-items:center;gap:8px}
+#user .who{color:#c8d4ee;font-size:12px;text-align:right;line-height:1.2}
+#user .who small{display:block;color:#ffd54f;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.saved{font-size:12px;color:#c8d4ee;margin:0 8px}.saved.bad{color:#ffb4a9}
+main .saved{color:#1b7a3d}main .saved.bad{color:#b3261e}
+.banner{margin:0 0 10px;padding:8px 12px;background:#fff6d6;border:1px solid #e6d58a;border-radius:8px}
+.banner.lockb{background:#e8eefb;border-color:#b6c6ea;color:#1f3864}
+.banner.errb{background:#fdecea;border-color:#f3b5ae;color:#8c1d13}
+button:disabled{opacity:.45;cursor:not-allowed}
+tr.act>td{background:#f7f9fc;text-align:left}
+.activity{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:6px 4px}
+.activity .acol{display:flex;flex-direction:column;gap:6px}
+.activity ul{margin:0;padding-left:18px;font-size:12px;color:#5d6879;max-height:220px;overflow:auto}
+.cmt{background:#fff;border:1px solid #e1e6ef;border-radius:7px;padding:6px 8px;font-size:13px}
+.cmt small{color:#5d6879;display:block}.cmt a{font-size:11px;color:#b3261e}
+@media (max-width:760px){.activity{grid-template-columns:1fr}}
+@media print{#user,.saved{display:none}}
+
+#layout{--paper:#f4f2ec;--card:#fffefb;--ink:#1d2430;--muted:#5d6675;--line:#d6d2c6;--accent:#0f5f73;--accent-ink:#fff;--floor:#ece8dc;--wall:#2b3340;--tray:#c9c4b4;--ok:#2e7d32;--warn:#b3261e;--mono:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#layout .leg .row{border-top:0;grid-template-columns:44px 1fr auto}
+#layout .lmain{padding:0}
+#layout .lrefs{margin:14px 0 0}
+@media(max-width:980px){#layout .lmain{grid-template-columns:1fr}}
+#layout .notice{margin:12px 20px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:13px}#layout .notice.bad{border-color:var(--warn);color:var(--warn)}#layout .notice.good{border-color:var(--ok)}#layout .notice[hidden]{display:none}#layout .lmain{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:16px 20px}#layout .lboard{background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}#layout .lboard-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}#layout .lboard-head .spacer{flex:1}#layout .lboard-head .sub{color:var(--muted);font-size:12.5px}#layout .canvas{overflow:auto;padding:6px;max-height:78vh}#layout .canvas svg{display:block}#layout .rail{display:flex;flex-direction:column;gap:16px;min-width:0}#layout .lpanel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}#layout .lpanel h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}#layout .leg{display:flex;flex-direction:column;gap:2px}#layout .leg .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:3px 4px;border-radius:5px;cursor:pointer}#layout .leg .row.off>*{opacity:.35}#layout .leg .row:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}#layout .leg .row .name{font-family:var(--mono);font-size:13px}#layout .leg .row .tot{font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}#layout .leg .row:hover .name{color:var(--accent)}#layout .chips{display:flex;flex-wrap:wrap;gap:6px}#layout .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;background:var(--card)}#layout .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}#layout .set{display:grid;grid-template-columns:1fr 70px;gap:8px 10px;align-items:center;font-size:13px}#layout .set input[type=number]{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}#layout .set label.chk{grid-column:1/-1;display:flex;gap:8px;align-items:center}#layout .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}#layout .btnrow{display:flex;gap:8px;margin-top:10px}#layout #moved ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}#layout .lrefs{margin:0 20px 28px;background:var(--card);border:1px solid var(--line);border-radius:8px}#layout .lrefs h2{margin:0;padding:12px 14px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}#layout .tw{overflow:auto;max-height:420px}#layout table{border-collapse:collapse;width:100%;font-size:13px}#layout th,#layout td{padding:6px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}#layout th{position:sticky;top:0;background:var(--card);font-weight:600;color:var(--muted);font-size:12px}#layout td.num,#layout th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}#layout td.ref{font-family:var(--mono);font-weight:500}#layout .sw{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}#layout tr.hl td{background:color-mix(in srgb,var(--accent) 14%,transparent)}#layout .tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--paper);padding:7px 10px;border-radius:6px;font-size:12.5px;max-width:300px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#layout .tip[hidden]{display:none}#layout .tip b{font-weight:600}#layout .tip .l{font-family:var(--mono);font-size:12px}
+
+#layout .mvt{width:100%;border-collapse:collapse;font-size:12px}#layout .mvt th{text-align:left;font-weight:600;color:var(--muted);padding:2px 4px}#layout .mvt td{padding:2px 4px;vertical-align:middle}#layout .mvt input{width:60px;padding:3px 4px;font:inherit}#layout .mvt .mvd{color:#e65100;white-space:nowrap}
+</style></head>
+<body>
+<header>
+  <img alt="Poultec" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAA/CAYAAAAsVxBWAAAAAXNSR0IArs4c6QAAEHtJREFUeF7tXQl0VOUV/v43W2aSkD0hJGQBDCFWS6wVFdAKVAFBLVrALri0IGq1Wtuq5XSxltIjbq3HLtDaHo8LKi5VaxGKSAkosrqE0EASsu/LhMxMMst7Pfd/vslkMgmzvFkiuefkECbvX96933/3eY9JkiQhVki0Av11gK0GcLRDsncAzi7A0QU4zYBoAyQX4LIM3bEmHmAaQDAC2iRAlwpoU8H06YAuAzAWAnF5gGCKlTuNuX2wqAFBtAPWCqDvY0jWSln49tbwMkifxUHBTEVAwpcB0wxA0Id3zTEye2SBYKsGzGWQTh8BLMcByRFdNjEdEF8MllgKJM0BjFOiu58orh5+INiqIXXvBHr2AANNUbxVP5Y2TAKS54KlzD/rQBEeIJCt794NqeMtgNR+lMklAlUNA6hvdUCnZbisNB6VdQN4flsP9DqGjGQtpubqUTrdiNQJGnm3piKw9KVAyuVnhW+hLhAcnZDaXgY6tw136CIMBptNwlv7erFj/2mUfWyFtV/EjEIDrpk7AXdcn4Z3PzyNNRsa+a6uujgRrV1OJJoEPPfQ5OGOaNpCsMzlgC4twncRueXUAYICANIA5ATGAF37k1rE6Rlqm+1o7nRyEGx7stC9M08gvPNEAc6dEjf6rsmpTF/6hQVEaEAgobdtgdS6JaoA6LdLeHNPL3p6XVjzjVQuUIdT4mZgxbo6fPiZNWggHDhmQ3GBgWsLToIeLGslkLnyCxVxBA+E3v2Q6v8Q/pDPD+2y8J4aVNQM4IZ5SXjsh9lDRgQLBALX2t81YtehPg6i1zcUwGhkg3Prs8Am3w1MmOXHDmP/ksCBIFplAHT9J2p3R/a8o8fpVudz1lRxR1BNIPxyUyveKuvFt65KxlMvd/qcmzMgdYEMiDGerAoMCNbjkGoejroWIA1w1axE3HtjOpdFqED48bczsHRuIgqy5eRSV68Ls1dXYe7MeGx6MAfkbxyttGHHU4UoyjMMPwCkHQp/DpiKo3Y4Ql3YfyB0/lvWBFFIApG9P1hhwyXnySlitYFAAj/VbEdpkRFP/XgS3i47jTs3NuI7C5Ox/vaJ2PR6F9b/ow03X52Ch9Zk+eY508maIW1RqDKJyni/gCA1bQZaX4rKBl/eacbjz7cjP1uPl9bnhQUIezdPRW6mDpRv0AjgpuDR59vdgqecA302IV7gwBiVslaATVodFV6FsujoQJBESPVPAp3vhLJGSGMVtX/xl0xhB4Ky0cdf6MDvX+rgOQfSEAFT2mKwyfcA7PNII+AJIj9gVCBIdY9HDARt3U6UHbXggmKj21Z72v9IAkHRCDOLjPjnxvzgpEJgyPtRcGOjMGpEIETSHFCsvuqhep79M8UJnPmKUxYNjaAkm2gvn71YxM1FUDSGzIRvIJBjWPdYUPeuDHrg6RY0tDnwlWIjbr8+DW+X9eJ/tQOYd2GC2+lTPPQFP6hGp9nlXs9TJUcCCN7RAIWnF91yku/Hr6zjKJxiefeNCQdyOBCoWvi/O0OODlb/tgHb9/fxE56WpOFxvkKejF//9zactoq4qMSIe59s5pfQ9YefPYf/Hi4gHKm04Veb21DfaucgzE7T8pqDEhUoIeP9qzJ4bSJoomhi+tMxX80cCgTRDqnyTrlJJETyBMLGu7Kx4KIE0MknQDx4UwbWLksDZe9Kv3sCZZumcuGv+1MLntvWw1cmlUxp3UCBsO6WTGzdacb185L4nOT4xRkY10IUHvoiKlDVt9th7hPx1RL5mtd2mTkwvWsUQbGFmmGKno7plPRQILQ8C6n52aDu1XuQAgRPRn7nl/XYc9SCe1am82QQxeu/2NTiPv10Sq/7SS2fSgnpAgECCd42IOH8aXH467rcwfpAEHdEDXyL7pVT15RUIm0RCrHsVcDEVaFMEdaxg0Cwt0CquFW14pE3EIixl3zvJK8EPnxbFlYtTuEaYPcRC9cIRHRNycpK7jSSaSDBBgIE8i3WLks9cyXRT5ZWNdix5L5TMBoY/vJArltb+Dl86GVUrJrxDKA/Qx4iqMlDH+QGglT7CNC1PfQZP5/BGwg7D/Th1t808L8qPgLZ4dZOBz58Zpp7XcU2n3x1Oq8eegOBsoyzbj2JDXdMdJ9SyvwtmZuISek61favTFRe3Y/bftfITRqFk288kg/mUXsKaMHUK8HyfxrQkEhdLAOB+gnKbwQkUbV1PYHwym/zseieGjczldj8glUnuKN2Yut03ilERNVCs8Xl7h1QgKAI4bEX2vHG7l7s+uMUDpRIEPky7+ztxUfHbFh9bSrvZgqKmAB27osx2eAiA0FF30BhkAIE8sa1WuaOGrZuyHer2BkrZDPwxsZ8tyN3868bkJOhdadyFb+C5qUIhGjrhjzV1H9QAg1hUKz6ChwI0rFVqjeWegKB+Ea+wbqbM92NI/SZAgQKzyhMI6KC0s9uyuR9hUQffGrlJoUAQ1ph410TfVcAQxBORIcaJoGVqOOQq7lvJlmrJOn4GjXn5HN5moY/35+Dw8dtWHZF0pB1FLVPTuHuP0+FbUDEsvtr+e+e2Ty7Q4IogbeeedJ/j1jQaxGxZE7gHj35LBPiNT4dQEqECQKG+RwU1eRl6bkT64tozvlfTTgjL1nxppjLKzCpdaskNf7pjJsP9AJf4aP3HPf9vhlb3zPzjydn6ZBgEnDr0lQsnz8UMCOtfdejTbzrOD1Zi5JCA47VDPAWtR+uTMepJju27Ojh88YZBLR2OlGUp+fCP1E/AKdLQmWdnY+j/EF6sgYGHcOSORN4FpSAV9figCmOITdTj5omuRez1+LClBw9qhvl/185K5G3wtF4ArJWw9DR4+J5CyqdkybLTtdyAFEonZWqBcu5Hci8PlCWhvV6Jtasl9D9nuqL+AMEqjHc8KCcNyCiWP0vD+QM88oH+gGDj97SJ17s4OMoJ0GFIioX52frOJiaOxzcET1W0w+HE7zT6A8vdeDS800orx5AcqLsbySYNJh/YQJeeLcHGg14FpHMUX2bA+VV/dyJJfCsvi4VL7zbzVPkr7/fy8cSiPZ9YsXdK9L5+Hgjg8UmYfGliXhySwc3d6/sNCMpQeDNLtQAwyllHljBz1TneSgTMrHi+5IamUTvTfgDBBrz4vYebNlhxtyZJty9PN0dPSjzne6R8MpmB+ITGRav1CIxedA8UHGI6gKUkyAz0dLlRJ/VhVuWpHIAvPwfM2Z/OZ6blJMNA/z00mkn4U7LNUAUgbYeJy837z7cB6NB4L5JU4cDn57sR2O7g39GzasHym3u7z4cOGbl26MeBqL95VZMmWTg5oQijIY2O2ada8J7By1o6XTgpqtTuNagfXKiTGPx5lDkpvpYJn7yDQlOGeFqEglp1yELt/VnbOYYZeG2JglvPy/XKc6fpcGFl/m2z95TUFmbfAtFWN5/F11Af7+EASug1QGv7+vBdxelBJ8j8FqANMAbu838SzM1jXYsunjCYPOrdgLYea+pye6Q52Li4fmx821oH7fTUCNi+1Yn/0thsYArlmqDumkCVGujiJZ6CT2dEiy9EtcIChEY5l2rRW5hsDXnwLbFSqPX/OtrpzEPhMpPRZRtk4EQZ2K48Q6d36fW6QBOfCai4oiLC9+bSJWnZTGkpDOkZQmYMkPw6YsEJmL/rh4Hgn98cl/1yX4XDv53sFfha0u1mFI88qmlSmLTKQl1J0XUV4kgMHgTASo7jyEphcHaJ8FGj2WwSnDYwX+IBA0QZwQSkhjSJzIUnCMM8U8CvI1hl8ceEMLgI7icwKE9svCS0xmmzhCgCUKjkzrf9aYTltODp5lU+OWLtcgpFDDQL8HcRT9AZ6sIut7XyQ9VaMr4SxZoMaNUBdMRkz5CmKKGt55zoL1ZFmCgDKQq5McfuHD0A9cQOx6KQAlAxnjGT7lOzyBSouBz6ieNYAPs/UP9BsUc0RiizEkMcxYGgWjvjcdk1BCmPIKnSqfQ74Y1Or96/+j07/m3C0216hTAktMY8qYJXIjkC5CqH6l6SJGEzSqB/tXoAIORDdkzATToyqMnGGIxjxCuzKIS/yv3P/9aLfKLfKtVq0VCR7Ns16uPD9p1ihJmzBSQkS3wXgUCic0iwdIHbtsHbMBp8+C/3pGALw1CmoFs/sRcAblTaO6RgRGKBhptbExmFsNVayBGvPaMw22zJ08V8PVlw9XqpwdcOPD+oDNI4yhpdPnVWn6KAyECS59Z4oDp7ZF/N3dL6G6X0Ns9XO3T3KStSr4ioKRUE5QfE8j+lGtjs9YQpuoj3fTRfS4c3isLmUK15Wt1MMUPFS4Jj7z7rjbZZpP6JtCQ164mKSDp7pAdSgIGOZcKQAh8C785NHOp5vruuWK2+himfgS6cfLoX/3bYPwWqNMYFkF4TUrhZVe7hM5WiWuEovNUiApG2XhM9yOEo0NJ4YWneZiUL2DhchW87kggJBxrxHyHEjWOqtyzqPDR2zzceKc+Ytm7cMgypDljvmeR7k7lLmaFYZ61AvpstOghJCbH+uCx0sXM+ahC7yJlFRuqRdRXi2g8JXvwnqTYYErr+iIK73Q6QG9g0BvkWN4UDyQkM5gSMfTxNbEufI/9xapvoGxRtW86dbZJqDjsGpIHUBYh4RriGAcF/e4r/++vTGk8RRZKoYiKRqkZjM8bszTmvulEnAzwu48Ugh0uGz0TSD0EEycL7r4Cb4FREWhaiYCC6QLXBiRUOxWABiRYLXIiydwpgUI/8u49y8c0l1JFzM4TcN5FmtjyQcbkdx8VCfnxbWiq8h3a7QKViRUigeZNZcjMEXh5l1R5XNxg5o6qiJR6Hok8BTpxspz98z7ppE1aGuS+guY6cRgwLpitwcxLVU5ChKBqxu63oT+/6dGej0B1gPffdvHSLREJjbqHcgqEM+biP9rlwmcHRwaDJ88JBHTKqVmkoJj59A8IGG1NIppqJRw77IJWx7DiNl3EsoSjYmTMPx9BAYOPJ6ZUHBGx/z0nV88kqNlXaXmZORBqqRdx9AMS3qA2oRxDyQUCTwl3tNBpl9xAU9Q/lZ6LviQg7xzfgCM/papcxNRzBaRlBpaeDmT/fl37RXliCr9Zr2coeYaCaqRkCRC7/+VyRxYEhiuu0bptPAm2/qSIE+UiqIilENUHSANNP1/9VLRfQj7TRV+0Zygp96uYCXLa9u1wwWgCSmdreMEmVKJW9X07nKg5LmsHKhtTccqzW5k+J6e0/JALtZWi21mk9S+epxmxqhnq3oIaP4bMgef9+fV4PT4gzM9ZrKoQsfddJw8tyemcd40caXgTgbH8oIjjH7vcYSgVqS5bPKhJghJgqIPOhucsunkU5ievkvrf9oqTmwGKIOYuHtn/IEAc2TsYtZAGWXCdFikZoWupgDFxVj15VeFOmJ/FTA4kta8rzuiKtaPXJsiP2LfdydviKHpZvDLCmaWz8lnMnkcljE9nJz/gk49cvLfQ03kc6aRSrwF1NmVmM1U7jUfVDGf909k9uRMj72sIWJWHMmD8fQ2jcC8G3+ASiqx9jh1/g0sALI2hdzoFsOvRL6WXi46/0ylIdsbYW96Cuovxt7wFxbaRB42/91FlhoZnOv8TSmqsP/4mWDW4GJY5IgsE74hj/N3QYRFqMJNGDwi+djv+tvhgZKjKmP8Dqn0ry3cIgBEAAAAASUVORK5CYII=">
+  <h1><span id="title">Cable Calculator Broiler</span> <span class="pill" style="color:#c8d4ee">v2.1</span></h1>
+  <span id="proj"></span>
+  <span class="sp"></span>
+  <button id="b-sample">Load sample</button>
+  <button id="b-export">Export JSON</button>
+  <button id="b-import">Import JSON</button>
+  <button id="b-print">Print order</button>
+  <button id="b-printlay">Print layout</button>
+  <span id="user"></span>
+  <input type="file" id="f-import" accept=".json,application/json" hidden>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>/* Names the page needs without the calculation rules (the rules run on the server). Same as src/calc.js. */
+window.PoultecConst = {
+  CABLES: ['5G2.5', '5G1.5', '4G2.5', '4G1.5', '4G1', '3G2.5', '3G1.5', '3G1',
+    '2G1.5', '2G1', 'RTD 4G0.5', 'RTD 3G0.5', 'RTD 2G0.5', 'BUS COM'],
+  REQUIRED: ['sites', 'site_houses', 'length', 'width', 'panel', 'mgmt', 'vent_fans'],
+};
+</script>
+<script></script>
+<script>/* Form definition for the Broiler calculator: same questions, lists and limits as the Excel Input sheet. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PoultecSchema = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const YN = ['Yes', 'No'];
+  const eq = (a, b) => String(a == null ? '' : a).toLowerCase() === b.toLowerCase();
+  const num = (x) => { const t = Number(x); return isFinite(t) && x !== '' && x !== null ? t : 0; };
+
+  // field: {k, label, help, kind: text|int|num|list, list, hi, req, off(v)->true when not used}
+  const sections = [
+    { id: 'project', title: 'Project', fields: [
+      { k: 'customer', label: 'Customer', kind: 'text' },
+      { k: 'address', label: 'Address / location', kind: 'text' },
+      { k: 'sales', label: 'Salesperson', kind: 'text' },
+      { k: 'offer', label: 'Offer reference', kind: 'text' },
+      { k: 'filenum', label: 'File number', kind: 'text' },
+    ] },
+    { id: 'farm', title: 'Farm and house', fields: [
+      { k: 'sites', label: 'Number of sites', kind: 'int', hi: 100, req: true, help: 'A site = a group of houses with one control office. Enter 1 for a single-site farm.' },
+      { k: 'site_houses', label: 'Number of houses per site', kind: 'int', hi: 200, req: true },
+      { k: 'length', label: 'Length of the house', kind: 'num', unit: 'm', req: true },
+      { k: 'width', label: 'Width of the house', kind: 'num', unit: 'm', req: true },
+      { k: 'panel', label: 'Distance from the control panel to the house start', kind: 'num', unit: 'm', req: true,
+        help: 'The panel is in the service room; the house start is the wall of the service room facing the house.' },
+      { k: 'eave', label: 'Height at eave', kind: 'num', unit: 'm', help: 'Used only for "Built-in" feeding control.' },
+      { k: 'mgmt', label: 'Type of management (controller)', kind: 'list', list: ['Sirius', 'Orion/Fortica', 'Antares'], req: true,
+        help: 'Sirius = fewer sensors. Orion / Fortica / Antares = full sensor set.' },
+    ] },
+    { id: 'vent', title: 'Ventilation - exhaust fans', fields: [
+      { k: 'vent_type', label: 'Type of entry', kind: 'list', list: ['Per Group', 'Per Fan'],
+        help: 'Per Group = one cable per group of fans. Per Fan = one cable for every fan.' },
+      { k: 'vent_brand', label: 'Fan brand (information only)', kind: 'list', list: '@brands' },
+      { k: 'vent_alarm', label: 'Alarm', kind: 'list', list: YN },
+      { k: 'vent_fans', label: 'Number of fans', kind: 'int', hi: 200, req: true, help: 'Total number of fans in the house (needed for both Per Fan and Per Group).' },
+      { k: 'vent_groups', label: 'Number of groups', kind: 'int', hi: 15, off: (v) => eq(v.vent_type, 'Per Fan'), help: 'Per Group only: maximum 15.' },
+    ], tables: [
+      { key: 'vgrp', rows: 15, label: (i) => 'Group ' + i, count: 'vent_groups', offAll: (v) => eq(v.vent_type, 'Per Fan'),
+        cols: [{ h: 'Fans in the group', kind: 'int', hi: 3 }], help: 'Maximum 3 fans per group.' } ] },
+    { id: 'wall', title: 'Wall multi-speed fans', fields: [
+      { k: 'wall_type', label: 'Type of multi-speed fan', kind: 'list', list: ['V6E-1PH', 'V6D-3PH'], help: 'V6D = three phase, V6E = single phase.' },
+      { k: 'wall_pos', label: 'Mounting position (information only)', kind: 'list', list: ['Back wall', 'Both side walls', 'Left wall only', 'Right wall only'] },
+      { k: 'wall_n', label: 'Number of multi-speed fans', kind: 'int', hi: 100 },
+    ] },
+    { id: 'chim', title: 'Chimneys - multi-speed fans', fields: [
+      { k: 'chim_type', label: 'Type of entry', kind: 'list', list: ['Per Fan', 'Per Group'] },
+      { k: 'chim_power', label: 'Motor power', kind: 'list', list: ['Single phase', 'Three phase'] },
+      { k: 'chim_damper', label: 'With or without damper', kind: 'list', list: YN, help: 'With damper adds a 4G1 cable.' },
+      { k: 'chim_alarm', label: 'Alarm', kind: 'list', list: YN },
+      { k: 'chim_n', label: 'Number of fans', kind: 'int', hi: 100, off: (v) => eq(v.chim_type, 'Per Group'), help: 'Per Fan only.' },
+      { k: 'chim_groups', label: 'Number of groups', kind: 'int', hi: 4, off: (v) => eq(v.chim_type, 'Per Fan'), help: 'Per Group only: maximum 4.' },
+    ], tables: [
+      { key: 'cgrp', rows: 4, label: (i) => 'Group ' + i, count: 'chim_groups', offAll: (v) => eq(v.chim_type, 'Per Fan'),
+        cols: [{ h: 'Fans in the group', kind: 'int', hi: 100 }] } ] },
+    { id: 'rec', title: 'Recirculation fans', fields: [
+      { k: 'rec_type', label: 'Type of entry', kind: 'list', list: ['Per Fan', 'Per zone'] },
+      { k: 'rec_alarm', label: 'Alarm', kind: 'list', list: YN },
+      { k: 'rec_fans', label: 'Number of recirculation fans', kind: 'int', hi: 100, off: (v) => eq(v.rec_type, 'Per zone'), help: 'Per Fan only.' },
+      { k: 'rec_zones', label: 'Number of zones', kind: 'list', list: ['1', '2'], off: (v) => eq(v.rec_type, 'Per Fan'), help: 'Per zone only: 1 or 2.' },
+    ] },
+    { id: 'heat', title: 'Heaters', fields: [
+      { k: 'heat_type', label: 'Type of heater', kind: 'list', list: ['HWC', 'DF', 'IR'], help: 'HWC = heater with chimney, DF = direct fire, IR = infrared.' },
+      { k: 'heat_n', label: 'Number of heaters', kind: 'int', hi: 500 },
+      { k: 'heat_zones', label: 'Number of zones', kind: 'list', list: ['0', '1', '2', '3', '4'], off: (v) => !eq(v.heat_type, 'IR'), help: 'IR only: maximum 4.' },
+    ] },
+    { id: 'cool', title: 'Cooling', fields: [
+      { k: 'pumps_n', label: 'Number of pumps', kind: 'int', hi: 8, help: 'Maximum 8.' },
+    ], tables: [
+      { key: 'pump', rows: 8, label: (i) => 'Pump ' + i, count: 'pumps_n',
+        help: 'Auto = pad under 24 m means 3.5 A (3G1.5), otherwise 7.5 A (3G2.5). Side is for the drawing only.',
+        cols: [{ h: 'Distance from house start (m)', kind: 'num', hi: 1000 }, { h: 'Cooling pad length (m)', kind: 'num', hi: 1000 },
+          { h: 'Pump current', kind: 'list', list: ['Auto', '3.5 A', '7.5 A'] }, { h: 'Side (drawing)', kind: 'list', list: ['Auto', 'Right', 'Left'] }] } ] },
+    { id: 'winch', title: 'Winches - air inlets', fields: [
+      { k: 'winch_n', label: 'Number of winches', kind: 'int', hi: 4, help: 'Maximum 4.' },
+    ], tables: [
+      { key: 'winch', rows: 4, label: (i) => 'Air inlet winch ' + i, count: 'winch_n',
+        help: 'NA = no cable for this winch.',
+        cols: [{ h: 'Type', kind: 'list', list: ['NA', 'Smart Winch', 'Ridder', 'Rack & pinion'] }, { h: 'Distance from house start (m)', kind: 'num', hi: 1000 },
+          { h: 'Side (drawing)', kind: 'list', list: ['Auto', 'Right', 'Left'] }] } ] },
+    { id: 'tunl', title: 'Winches - tunnel inlets', fields: [
+      { k: 'tunl_n', label: 'Number of winches', kind: 'int', hi: 4, help: 'Maximum 4.' },
+    ], tables: [
+      { key: 'tunl', rows: 4, label: (i) => 'Tunnel inlet winch ' + i, count: 'tunl_n',
+        cols: [{ h: 'Type', kind: 'list', list: ['NA', 'Smart Winch', 'Ridder', 'Rack & pinion'] }, { h: 'Distance from house start (m)', kind: 'num', hi: 1000 },
+          { h: 'Side (drawing)', kind: 'list', list: ['Auto', 'Right', 'Left'] }] } ] },
+    { id: 'sens', title: 'Sensors', fields: [
+      { k: 's_temp', label: 'Temperature sensors', kind: 'int', hi: 100, help: 'Sirius uses only the temperature and outside temperature sensors.' },
+      { k: 's_otemp', label: 'Outside temperature sensors', kind: 'int', hi: 100 },
+      { k: 's_hum', label: 'Humidity sensors', kind: 'int', hi: 100 },
+      { k: 's_ohum', label: 'Outside humidity sensors', kind: 'int', hi: 100 },
+      { k: 's_co', label: 'CO sensors', kind: 'int', hi: 100 },
+      { k: 's_nh3', label: 'Ammonia sensors', kind: 'int', hi: 100 },
+      { k: 's_press', label: 'Negative pressure sensors', kind: 'int', hi: 100 },
+      { k: 's_bird', label: 'Bird weighing', kind: 'int', hi: 100 },
+      { k: 's_silo', label: 'Number of silos with weighing', kind: 'int', hi: 100 },
+      { k: 's_t52', label: 'T52 min/max temperature alarm', kind: 'int', hi: 100 },
+    ] },
+    { id: 'shut', title: 'Shutters', fields: [
+      { k: 'sh_total', label: 'Total number of shutters', kind: 'int', hi: 500 },
+      { k: 'sh_groups', label: 'Number of groups', kind: 'int', hi: 3, help: 'Maximum 3.' },
+    ], tables: [
+      { key: 'shg', rows: 3, label: (i) => 'Group ' + i, count: 'sh_groups',
+        cols: [{ h: 'Distance first to last shutter (m)', kind: 'num', hi: 1000 }, { h: 'Shutters in the group (left and right)', kind: 'int', hi: 500 }] } ] },
+    { id: 'feed', title: 'Feeding system', fields: [
+      { k: 'feed_lines', label: 'Number of lines', kind: 'int', hi: 20 },
+      { k: 'feed_pos', label: 'Control position "Tel-Mot"', kind: 'list', list: ['Built-in', 'Back-side'] },
+      { k: 'feed_aug', label: 'Number of cross augers', kind: 'int', hi: 20 },
+      { k: 'feed_augpos', label: 'Position of the cross auger', kind: 'list', list: ['House start', 'Middle of the house'], help: 'Middle of the house adds half the house length to the cross auger cables.' },
+      { k: 'feed_mid', label: 'Middle sensor', kind: 'list', list: YN },
+    ] },
+    { id: 'light', title: 'Lighting system', fields: [
+      { k: 'light_lines', label: 'Number of lines', kind: 'int', hi: 20 },
+      { k: 'light_type', label: 'Type of lamp (information only)', kind: 'list', list: '@lamps' },
+    ] },
+    { id: 'wm', title: 'Water meter', fields: [
+      { k: 'wm', label: 'Water meter connection', kind: 'list', list: YN, help: 'Cable 2G1 without shield, from the panel to the water meter.' },
+      { k: 'wm_dist', label: 'Distance from the house start to the water meter', kind: 'num', unit: 'm' },
+    ] },
+    { id: 'aca', title: 'Alarm (ACA) and COM cable', fields: [
+      { k: 'aca_mid', label: 'Distance from the control office to the middle house of the site', kind: 'num', unit: 'm', help: 'For the alarm cable.' },
+      { k: 'aca_last', label: 'Distance from the control office to the last house of the site', kind: 'num', unit: 'm', help: 'For the COM cable.' },
+      { k: 'aca_flash', label: 'Flash lamp and outside horn', kind: 'list', list: YN },
+    ] },
+    { id: 'trays', title: 'Cable trays', fields: [
+      { k: 'trays', label: 'Cable trays', kind: 'list', list: YN, help: 'Yes = calculate trays and supports.' },
+    ] },
+  ];
+
+  const settings = [];
+
+  const DEFAULT_LISTS = {
+    brands: ['Munters', 'Gigola', 'Vosterman'],
+    lamps: ['ARA E27 LED', 'ILU-Max', 'Pica', 'Hontech LED tube'],
+  };
+
+  return { sections, settings, DEFAULT_LISTS, eq, num };
+});
+</script>
+<script>/* Layout geometry for the dashboard: where each item sits in the house, and how much a cable changes when it is moved.
+   Placement rules and the tray + drop length estimate come from the Farm Cable Layout tool. Pure code, no DOM. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PoultecLayout = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+const CABLES=['5G2.5','5G1.5','4G2.5','4G1.5','4G1','3G2.5','3G1.5','3G1','2G1.5','2G1','RTD 4G0.5','RTD 3G0.5','RTD 2G0.5','BUS COM'];
+const OUT_M = 4;   // outside items (sensors, silos, water meter) sit this many meters below the right wall
+/* Standard colour and thickness per cable type. Thickness grows with the conductor size. */
+const STYLE={
+ '5G2.5':{c:'#3949ab',w:3.6,d:''}, '5G1.5':{c:'#7986cb',w:2.8,d:''},
+ '4G2.5':{c:'#b71c1c',w:3.4,d:''}, '4G1.5':{c:'#ef5350',w:2.6,d:''}, '4G1':{c:'#fb8c00',w:2.2,d:''},
+ '3G2.5':{c:'#8e24aa',w:3.2,d:''}, '3G1.5':{c:'#ba68c8',w:2.5,d:''}, '3G1':{c:'#8d6e63',w:2.1,d:''},
+ '2G1.5':{c:'#f9a825',w:2.5,d:''}, '2G1':{c:'#43a047',w:1.9,d:''},
+ 'RTD 4G0.5':{c:'#00897b',w:1.6,d:'5 3'}, 'RTD 3G0.5':{c:'#00acc1',w:1.6,d:'5 3'}, 'RTD 2G0.5':{c:'#4db6ac',w:1.4,d:'2 2'},
+ 'BUS COM':{c:'#607d8b',w:2.2,d:'8 4'}
+};
+const SYS={vent:'Exhaust fans',wall:'Wall fans',chim:'Chimneys',rec:'Recirculation',heat:'Heaters',cool:'Cooling',air:'Air inlets',tunl:'Tunnel inlets',sens:'Sensors',shut:'Shutters',feed:'Feeding',light:'Lighting',water:'Water meter'};
+const REFP={vent:'V',wall:'W',chim:'C',rec:'R',heat:'H',cool:'P',air:'A',tunl:'T',sens:'S',shut:'SH',feed:'F',light:'L',water:'M'};
+const geoLen=(p,P,L)=>p.route==='end'?P+(L+1.5)+(p.ym+1.5)+(L+1.5-p.xm):P+p.xm+(p.ym+1.5);
+const N=v=>{const x=Number(v);return isFinite(x)?x:0};
+function model(S,opt){
+  const I=S.inputs,L=N(I.length),W=N(I.width),P=N(I.panel);
+  const rows=S.rows,objs=[],decos=[],counters={};
+  const row=(sys,re)=>rows.find(r=>r.s===sys&&re.test(String(r.i||'')));
+  const per=(r,q)=>{const o={};if(!r)return o;q=Math.max(1,q||1);for(const k in r.c)o[k]=r.c[k]/q;return o};
+  const ref=k=>{counters[k]=(counters[k]||0)+1;return REFP[k]+counters[k]};
+  const add=o=>{o.cab=o.cab||{};o.ref=o.ref||ref(o.sys);o.n=o.n||1;objs.push(o);return o};
+  const deco=(icon,xm,ym,size,sys,extra)=>decos.push(Object.assign({icon,xm,ym,size,sys},extra||{}));
+  const sideOf=(v,idx)=>v==='Right'?'R':v==='Left'?'L':(idx%2===0?'R':'L');
+  const wallY=s=>s==='R'?W-0.9:0.9;
+  const hw=opt.hw,rd=opt.rec;
+  /* heaters and recirculation fans come in pairs along the house: heater, then its recirculation fan rd meters behind it.
+     Pairs alternate between the right and the left side and are spread so the last fan ends hw meters from the back wall. */
+  const heatN=I.heat_type==='IR'?0:N(I.heat_n),recN=I.rec_type==='Per zone'?N(I.rec_zones):N(I.rec_fans);
+  const pairs=Math.max(heatN,recN,1),step=pairs>1?Math.max(6,(L-2*hw-rd)/(pairs-1)):0;
+  const heatPos=j=>({x:Math.min(L-2,hw+j*step),y:j%2===0?W*0.78:W*0.22});
+
+  /* exhaust fans on the end wall */
+  {
+    let groups=[];
+    if(I.vent_type==='Per Group'){for(let g=1;g<=N(I.vent_groups);g++)groups.push(N(I['vgrp_'+g+'_0']))}
+    else{for(let f=0;f<N(I.vent_fans);f++)groups.push(1)}
+    const total=groups.reduce((a,b)=>a+b,0);let k=0;
+    groups.forEach((sz,gi)=>{
+      if(!sz)return;
+      const r=I.vent_type==='Per Group'?row('Ventilation',new RegExp('group '+(gi+1)+' ')):row('Ventilation',/^Per Fan/);
+      const ys=[];for(let j=0;j<sz;j++)ys.push((k+j+0.5)*W/total);
+      const cab=I.vent_type==='Per Group'?(r?r.c:{}):per(r,N(r&&r.C));
+      add({sys:'vent',icon:'fan',xm:L-0.8,ym:ys[0],route:'end',cab,name:I.vent_type==='Per Group'?'Fan group '+(gi+1)+' ('+sz+' fan'+(sz>1?'s':'')+')':'Exhaust fan',n:1,span:ys.length>1?[ys[0],ys[ys.length-1]]:null});
+      ys.slice(1).forEach(y=>deco('fan',L-0.8,y,0,'vent'));
+      k+=sz;
+    });
+    const al=row('Ventilation',/^Alarm/);
+    if(al&&Object.keys(al.c).length)add({sys:'vent',icon:'alarm',ym:W*0.35,alarmOut:true,route:'drop',cab:al.c,name:'Alarm (exhaust fans)',ref:'V-AL'});
+    objs.fanCount=total;
+  }
+  /* wall multi-speed fans: back wall, both side walls (split left and right), or one side wall */
+  {
+    const n=N(I.wall_n),r=row('Wall fans',/./),mode=I.wall_pos==='Back wall'?'back':I.wall_pos==='Left wall only'?'left':I.wall_pos==='Right wall only'?'right':'both';
+    for(let i=0;i<n;i++){
+      let x,y,side='';
+      if(mode==='back'){x=L-5;y=(i+1)*W/(n+1);side='back wall'}
+      else if(mode==='both'){const q=Math.floor(i/2);x=L-12-q*8;y=i%2===0?0.9:W-0.9;side=i%2===0?'left wall':'right wall'}
+      else{x=L-12-i*8;y=mode==='left'?0.9:W-0.9;side=mode+' wall'}
+      add({sys:'wall',icon:'fan',xm:x,ym:y,route:'drop',cab:per(r,n),name:'Wall multi-speed fan '+(i+1)+' ('+side+')'});
+    }
+  }
+  /* chimneys on the ridge */
+  {
+    let groups=[];
+    if(I.chim_type==='Per Group'){for(let g=1;g<=N(I.chim_groups);g++)groups.push(N(I['cgrp_'+g+'_0']))}
+    else{for(let f=0;f<N(I.chim_n);f++)groups.push(1)}
+    const total=groups.reduce((a,b)=>a+b,0);let k=0;
+    groups.forEach((sz,gi)=>{
+      if(!sz)return;
+      const r=I.chim_type==='Per Group'?row('Chimneys',new RegExp('group '+(gi+1)+' ')):row('Chimneys',/^Per Fan/);
+      const cab=I.chim_type==='Per Group'?(r?r.c:{}):per(r,N(r&&r.C));
+      const xs=[];for(let j=0;j<sz;j++)xs.push((k+j+0.5)*L/total);
+      add({sys:'chim',icon:'chimney',xm:xs[0],ym:W/2,route:'drop',cab,name:I.chim_type==='Per Group'?'Chimney group '+(gi+1)+' ('+sz+' fan'+(sz>1?'s':'')+')':'Chimney fan',span:xs.length>1?[xs[0],xs[xs.length-1]]:null,spanAxis:'x'});
+      xs.slice(1).forEach(x=>deco('chimney',x,W/2,0,'chim'));
+      k+=sz;
+    });
+    const al=row('Chimneys',/^Alarm/);
+    if(al&&Object.keys(al.c).length)add({sys:'chim',icon:'alarm',ym:W*0.65,alarmOut:true,route:'drop',cab:al.c,name:'Alarm (chimneys)',ref:'C-AL'});
+  }
+  /* heaters: first at the front on the right, second at the back on the left, then alternating */
+  {
+    const t=I.heat_type;
+    if(t==='IR'){
+      const r=row('Heaters',/^IR/),z=N(I.heat_zones),per1=N(r&&r.D);
+      for(let k=0;k<z;k++){
+        const x=(k+0.5)*L/z;
+        add({sys:'heat',icon:'heater',xm:x,ym:W/2,route:'drop',cab:per(r,z),name:'IR zone '+(k+1)+' ('+per1+' heaters)'});
+        for(let j=0;j<per1;j++)deco('heater',x,(j+0.5)*W/per1,0,'heat');
+      }
+    }else if(t==='HWC'||t==='DF'){
+      const r=row('Heaters',new RegExp('^'+t+' heaters')),n=N(I.heat_n);
+      for(let j=0;j<n;j++){const p=heatPos(j);add({sys:'heat',icon:'heater',xm:p.x,ym:p.y,route:'drop',cab:per(r,n),name:(t==='DF'?'Direct-fire':'Hot-water chimney')+' heater '+(j+1)+(j%2===0?' (right)':' (left)')});}
+    }
+  }
+  /* recirculation fans: right behind each heater */
+  {
+    const r=row('Recirculation',/./),n=recN;
+    for(let k=0;k<n;k++){
+      const p=heatPos(k);
+      add({sys:'rec',icon:'fan',xm:Math.min(L-2,p.x+rd),ym:p.y,route:'drop',cab:per(r,n),name:(I.rec_type==='Per zone'?'Recirculation zone ':'Recirculation fan ')+(k+1)+(k%2===0?' (right)':' (left)')});
+    }
+  }
+  /* cooling pumps with their pads */
+  {
+    const n=N(I.pumps_n);
+    for(let i=1;i<=n;i++){
+      const r=row('Cooling',new RegExp('^Pump '+i+'$')),d=N(I['pump_'+i+'_0']),pad=N(I['pump_'+i+'_1']),s=sideOf(I['pump_'+i+'_3'],i-1);
+      add({sys:'cool',icon:'pump',xm:d,ym:wallY(s),route:'drop',cab:r?r.c:{},name:'Cooling pump '+i+' ('+(s==='R'?'right':'left')+', pad '+pad+' m'+(r&&r.E&&r.E!=='Auto'?', '+r.E:'')+')'});
+      if(pad>0)deco('pad',d,s==='R'?W-0.5:0.5,0,'cool',{x0:Math.max(0,d-pad/2),x1:Math.min(L,d+pad/2)});
+    }
+  }
+  /* air inlet and tunnel inlet winches */
+  [['air','winch','Air inlet winch '],['tunl','tunl','Tunnel inlet winch ']].forEach(([sys,key,label])=>{
+    const n=N(I[key+'_n']);
+    for(let i=1;i<=n;i++){
+      const type=I[key+'_'+i+'_0'],d=N(I[key+'_'+i+'_1']),s=sideOf(I[key+'_'+i+'_2'],i-1);
+      const r=row(sys==='air'?'Winches':'Tunnel inlets',new RegExp('^'+label+i+'$'));
+      add({sys,icon:'winch',xm:d,ym:wallY(s),route:'drop',cab:r?r.c:{},name:label+i+' ('+(type||'type not set')+', '+(s==='R'?'right':'left')+')'});
+    }
+  });
+  /* sensors */
+  {
+    const sRow=name=>row('Sensors',new RegExp('^'+name));
+    const nT=N(I.s_temp),rT=sRow('Temperature');
+    for(let i=0;i<nT;i++){
+      const x=(i+0.5)*L/nT,y=nT<=3?W/2:(i%2===0?W*0.32:W*0.68);
+      add({sys:'sens',icon:'sensor',xm:x,ym:y,route:'drop',cab:per(rT,nT),name:'Temperature sensor '+(i+1)});
+    }
+    const mid=[['Humidity','s_hum','Humidity sensor'],['CO ','s_co','CO sensor'],['Ammonia','s_nh3','Ammonia sensor']];
+    const midList=[];mid.forEach(([k,key,lab])=>{for(let i=0;i<N(I[key]);i++)midList.push({r:sRow(k),n:N(I[key]),lab:lab+(N(I[key])>1?' '+(i+1):'')})});
+    midList.forEach((m,i)=>add({sys:'sens',icon:'sensor',xm:L/2+(i-(midList.length-1)/2)*3.2,ym:W*0.64,route:'drop',cab:per(m.r,m.n),name:m.lab+' (middle of the house)'}));
+    for(let i=0;i<N(I.s_press);i++)add({sys:'sens',icon:'sensor',xm:2.5+i*3,ym:W-0.9,route:'drop',cab:per(sRow('Negative'),N(I.s_press)),name:'Negative pressure sensor (house start)'});
+    const nB=N(I.s_bird);for(let i=0;i<nB;i++)add({sys:'sens',icon:'sensor',xm:(i+0.5)*L/nB,ym:W*0.5,route:'drop',cab:per(sRow('Bird'),nB),name:'Bird weighing '+(i+1)});
+    const nO=N(I.s_otemp),nOH=N(I.s_ohum);
+    for(let i=0;i<nO;i++)add({sys:'sens',icon:'sensor',xm:2.5+i*4,out:'bottom',route:'drop',cab:per(sRow('Outside temp'),nO),name:'Outside temperature sensor'+(nO>1?' '+(i+1):'')});
+    for(let i=0;i<nOH;i++)add({sys:'sens',icon:'sensor',xm:2.5+(nO+i)*4,out:'bottom',route:'drop',cab:per(sRow('Outside hum'),nOH),name:'Outside humidity sensor'+(nOH>1?' '+(i+1):'')});
+    const nS=N(I.s_silo);for(let i=0;i<nS;i++)add({sys:'sens',icon:'silo',xm:32+i*5,out:'bottom',route:'drop',cab:per(sRow('Silo'),nS),name:'Silo weighing'+(nS>1?' '+(i+1):'')});
+    const nA=N(I.s_t52);for(let i=0;i<nA;i++)add({sys:'sens',icon:'alarm',local:true,cab:per(sRow('T52'),nA),name:'T52 min/max alarm',route:'local'});
+  }
+  /* shutters: groups along both side walls, centred along the house */
+  {
+    const g=N(I.sh_groups);let spans=[],sum=0;
+    for(let i=1;i<=g;i++){const d=N(I['shg_'+i+'_0']);spans.push(d);sum+=d}
+    let x=Math.max(0,(L-sum)/2);
+    for(let i=1;i<=g;i++){
+      const d=spans[i-1],q=N(I['shg_'+i+'_1']),r=row('Shutters',new RegExp('group '+i+'$'));
+      /* shutters sit along the cooling pad: group i is centred on the pad of pump i when that pump exists */
+      const pd=N(I['pump_'+i+'_0']),pl=N(I['pump_'+i+'_1']);
+      if(i<=N(I.pumps_n)&&pl>0)x=Math.max(0,Math.min(L-d,pd-d/2));
+      add({sys:'shut',icon:'shutter',xm:x,ym:0.9,route:'drop',cab:r?r.c:{},name:'Shutter group '+i+' ('+q+' shutters over '+d+' m)',span:[x,x+d],spanAxis:'x'});
+      const per1=Math.max(1,Math.round(q/2));
+      for(let j=0;j<per1;j++){const xx=x+(per1>1?d*j/(per1-1):0);deco('shutter',xx,0.9,0,'shut');deco('shutter',xx,W-0.9,0,'shut')}
+      x+=d;
+    }
+  }
+  /* feeding lines, tel-mot, cross auger */
+  {
+    const n=N(I.feed_lines),r=row('Feeding',/^Feeding lines/),back=I.feed_pos==='Back-side';
+    for(let i=0;i<n;i++){
+      const y=(i+0.5)*W/n,cab={};
+      if(r)for(const k in r.c){if(k==='5G2.5'){if(i===0)cab[k]=r.c[k]}else cab[k]=r.c[k]/n}
+      add({sys:'feed',icon:'feed',xm:back?L-1.2:1.5,ym:y,route:back?'end':'drop',cab,name:'Feeding line '+(i+1)+' control ('+(back?'back-side':'built-in')+')'});
+      deco('line',0,y,0,'feed',{x0:1,x1:L-1});
+    }
+    const ra=row('Feeding',/^Cross augers/),na=N(I.feed_aug);
+    for(let i=0;i<na;i++){
+      const x=I.feed_augpos==='Middle of the house'?L/2:3.5;
+      add({sys:'feed',icon:'auger',xm:x,ym:W/2,route:'drop',cab:per(ra,na),name:'Cross auger'+(na>1?' '+(i+1):'')+' ('+(I.feed_augpos==='Middle of the house'?'middle of the house':'house start')+')'});
+      deco('vline',x,0,0,'feed',{y0:0.8,y1:W-0.8});
+    }
+  }
+  /* lighting lines */
+  {
+    const n=N(I.light_lines),r=row('Lighting',/./);
+    for(let i=0;i<n;i++){
+      const y=(i+0.5)*W/n+0.28*W/n;
+      add({sys:'light',icon:'lamp',xm:2,ym:y,route:'drop',cab:per(r,n),name:'Lighting line '+(i+1)+(I.light_type?' ('+I.light_type+')':'')});
+      deco('lamps',0,y,0,'light',{x0:2,x1:L-2});
+    }
+  }
+  /* water meter */
+  if(I.wm==='Yes'){
+    const r=row('Water meter',/./);
+    add({sys:'water',icon:'meter',xm:N(I.wm_dist),out:'bottom',route:'drop',cab:r?r.c:{},name:'Water meter'});
+  }
+  const tot={c:S.total||{}};
+  return {objs,decos,L,W,P,total:tot.c};
+}
+
+/* moves: { 'vent:V3': {x, y}, ... } in meters from the house start and from the left wall (the tray side) */
+function applyMoves(M,moves){
+  M.dt={};
+  M.objs.forEach(o=>{
+    o.key=o.sys+':'+o.ref;o.movable=!(o.local||o.alarmOut);o.cab0=Object.assign({},o.cab);
+    o.orig={xm:o.xm,ym:o.out==='bottom'?M.W+OUT_M:o.ym,route:o.route};
+    const mv=moves&&moves[o.key];
+    if(mv&&o.movable){
+      o.xm=mv.x;o.ym=mv.y;o.out=null;if(o.route==='end')o.route='drop';o.span=null;o.moved=true;
+      o.delta=geoLen(o,M.P,M.L)-geoLen(o.orig,M.P,M.L);
+      for(const k in o.cab){if(o.cab[k]>0){const nv=Math.max(0,o.cab[k]+o.delta);M.dt[k]=(M.dt[k]||0)+(nv-o.cab[k]);o.cab[k]=nv}}
+    }
+  });
+  return M;
+}
+/* S = {inputs, rows, total}; rows from PoultecCalc.compute mapped by rowsFor() */
+function build(S,opt,moves){return applyMoves(model(S,opt),moves)}
+function rowsFor(result){
+  return result.rows.map(r=>{const c={};for(const k in r.cab)if(Math.abs(r.cab[k])>1e-9)c[k]=r.cab[k];
+    return {s:r.system,i:r.item,c,C:r.qty,D:r.dist,E:r.type}});
+}
+return {build,model,applyMoves,rowsFor,geoLen,CABLES,STYLE,SYS,REFP,OUT_M};
+});
+</script>
+<script>/* Layout tab of the dashboard: the house from above, drag items, cable lengths change with them.
+   Adapted from the Farm Cable Layout tool. Needs PoultecLayout (src/layout.js). */
+(function () {
+'use strict';
+const Layout = window.PoultecLayout;
+const OUTM = Layout.OUT_M;
+const CABLES = Layout.CABLES, STYLE = Layout.STYLE, SYS = Layout.SYS;
+const st = {inputs:null,rows:null,total:null,off:new Set(),offSys:new Set(),zoom:1,moves:{},model:null,geo:null};
+let ctx = null;
+const $=id=>document.getElementById(id);
+const N=v=>{const x=Number(v);return isFinite(x)?x:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n*10)/10===Math.round(n)?String(Math.round(n)):(Math.round(n*10)/10).toFixed(1);
+const GL={
+ fan:'<circle r="9"/><ellipse cx="0" cy="-4.6" rx="2.5" ry="4.1"/><ellipse cx="0" cy="-4.6" rx="2.5" ry="4.1" transform="rotate(120)"/><ellipse cx="0" cy="-4.6" rx="2.5" ry="4.1" transform="rotate(240)"/>',
+ heater:'<rect x="-8.5" y="-7" width="17" height="14" rx="2.5"/><path class="fl" d="M-3 5 C-6 0 -1 -1 -1 -6 C3 -3 5 0 3 5 Z"/>',
+ pump:'<circle r="9"/><path class="bl" d="M0 -6 C4 -1 5.5 1 5.5 3 A5.5 5.5 0 0 1 -5.5 3 C-5.5 1 -4 -1 0 -6Z"/>',
+ winch:'<rect x="-9" y="-7" width="18" height="14" rx="2.5"/><path d="M-4 4V-4M-6.5 -1.5L-4 -4.5L-1.5 -1.5M4 -4V4M1.5 1.5L4 4.5L6.5 1.5"/>',
+ sensor:'<circle r="3.4"/><circle r="8.5" stroke-dasharray="2.2 2.2"/>',
+ silo:'<path d="M-6 -6H6V4L0 9L-6 4Z"/><path d="M-6 -6C-6 -10 6 -10 6 -6"/>',
+ chimney:'<rect x="-7" y="-2" width="14" height="10"/><rect x="-3.5" y="-9" width="7" height="7"/>',
+ feed:'<path d="M-9 -8H9L3.5 2H-3.5Z"/><rect x="-2.3" y="2" width="4.6" height="6"/>',
+ auger:'<rect x="-10" y="-3.5" width="20" height="7" rx="3.5"/><path d="M-5 -3.5V3.5M0 -3.5V3.5M5 -3.5V3.5"/>',
+ lamp:'<circle r="4"/><path d="M0 -9.5V-6.5M0 6.5V9.5M-9.5 0H-6.5M6.5 0H9.5M-6.7 -6.7L-4.6 -4.6M6.7 6.7L4.6 4.6M-6.7 6.7L-4.6 4.6M6.7 -6.7L4.6 -4.6"/>',
+ shutter:'<rect x="-7" y="-7" width="14" height="14"/><path d="M-7 -2.3H7M-7 2.3H7"/>',
+ meter:'<rect x="-9" y="-7.5" width="18" height="15" rx="3.5"/><circle r="3.6"/>',
+ alarm:'<path d="M0 -9L9 7H-9Z"/><path d="M0 -3V2M0 4.2V4.8"/>',
+ panel:'<rect x="-10" y="-12" width="20" height="24" rx="2.5"/><path d="M-5.5 -6H5.5M-5.5 0H5.5M-5.5 6H1.5"/>'
+};
+function icon(k,x,y,size){const s=size/20;return '<g class="ic" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+s.toFixed(3)+')">'+(GL[k]||GL.sensor)+'</g>'}
+function draw(S){
+  const opt={hw:N($('hw').value),rec:N($('rec').value)};
+  const M=Layout.build(S,opt,S.moves),{objs,decos,L,W,P}=M;
+  const I=S.inputs;
+  const used=CABLES.filter(c=>objs.some(o=>o.cab[c]));
+  const nL=Math.max(1,used.length),laneGap=11,laneTop=30;
+  const sx=Math.max(3,Math.min(14,1040/(L+30)));
+  const wantH=Math.max(W*sx,Math.min(300,W*sx*3.4));
+  const sy=$('exag').checked?Math.max(sx,wantH/W):sx;
+  const roomW=9;
+  const ox=roomW*sx+78,oy=laneTop+nL*laneGap+20;
+  const X=m=>ox+m*sx,Y=m=>oy+m*sy;
+  S.geo={ox,oy,sx,sy,L,W};
+  const endObjs=objs.filter(o=>o.route==='end').sort((a,b)=>a.ym-b.ym);
+  endObjs.forEach((o,i)=>o.xout=X(L)+16+i*6.5);
+  const alX=X(L)+30+endObjs.length*6.5,maxX=alX+40;
+  const hPx=W*sy,ryy=Math.max(Y(W)+OUTM*sy+34,Y(W)+100),bottom=ryy+62;
+  const wd=Math.ceil(maxX+10),ht=Math.ceil(bottom);
+  const laneY=c=>laneTop+used.indexOf(c)*laneGap;
+  const panelX=X(-6.2),panelY=Y(0)+26;
+  const outY=Y(W+Layout.OUT_M);
+  const pos=o=>o.alarmOut?{x:alX,y:Y(o.ym)}:o.local?{x:X(-3.2),y:Y(0)+Math.min(hPx*0.4,58)+14}:{x:X(o.xm),y:o.out==='bottom'?outY:Y(o.ym)};
+  let g='';
+  /* house */
+  g+='<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+(L*sx)+'" height="'+hPx+'" fill="var(--floor)" stroke="var(--wall)" stroke-width="2.4"/>';
+
+  /* grid and rulers */
+    const stepX=[1,2,5,10,20,50,100].find(v=>v*sx>=38)||100, stepY=[0.5,1,2,5,10,20].find(v=>v*sy>=26)||20;
+  const sn=N($('snap').value);
+  if($('grid').checked){
+    for(let m=0;m<=L+1e-9;m+=stepX)g+='<line x1="'+X(m)+'" x2="'+X(m)+'" y1="'+Y(0)+'" y2="'+Y(W)+'" class="gl'+(m%(stepX*5)===0?' mj':'')+'"/>';
+    for(let m=stepY;m<W-1e-9;m+=stepY)g+='<line x1="'+X(0)+'" x2="'+X(L)+'" y1="'+Y(m)+'" y2="'+Y(m)+'" class="gl"/>';
+  }
+  /* bottom ruler: meters from the house start */
+  g+='<g class="rl"><path d="M'+X(0)+' '+ryy+'H'+X(L)+'"/>';
+  for(let m=0;m<=L+1e-9;m+=stepX)g+='<path d="M'+X(m)+' '+ryy+'v6"/><text x="'+X(m)+'" y="'+(ryy+18)+'" text-anchor="middle" class="tx sm">'+fmt(m)+'</text>';
+  for(let m=0;m<=L+1e-9;m+=stepX/(stepX>=5?5:(stepX>=2?2:1)))if(m%stepX>1e-9)g+='<path d="M'+X(m)+' '+ryy+'v3"/>';
+  g+='<text x="'+X(L)+'" y="'+(ryy+32)+'" text-anchor="end" class="tx sm">meters from the house start</text></g>';
+  /* left ruler: meters from the left wall (tray side), drawn on the house edge */
+  g+='<g class="rl"><path d="M'+X(0)+' '+Y(0)+'V'+Y(W)+'"/>';
+  for(let m=0;m<=W+1e-9;m+=stepY)g+='<path d="M'+X(0)+' '+Y(m)+'h-6"/><text x="'+(X(0)-9)+'" y="'+(Y(m)+3.5)+'" text-anchor="end" class="tx sm">'+fmt(m)+'</text>';
+  g+='</g>';
+  /* scale bar */
+  const sbm=[1,2,5,10,20,50,100].reverse().find(v=>v*sx<=Math.max(60,L*sx*0.22))||1, sbx=X(0), sby=ryy+48;
+  g+='<g class="rl sb"><path d="M'+sbx+' '+sby+'h'+(sbm*sx)+'M'+sbx+' '+(sby-5)+'v10M'+(sbx+sbm*sx)+' '+(sby-5)+'v10"/><text x="'+(sbx+sbm*sx+8)+'" y="'+(sby+4)+'" class="tx">'+sbm+' m</text><text x="'+(sbx+sbm*sx+46)+'" y="'+(sby+4)+'" class="tx sm">scale along the house'+(sy!==sx?'. The width is stretched for readability, read it on the left ruler.':'.')+'</text></g>';
+  const rh=Math.max(78,hPx*0.55);
+  g+='<rect x="'+X(-roomW)+'" y="'+Y(0)+'" width="'+(roomW*sx)+'" height="'+rh+'" fill="var(--card)" stroke="var(--wall)" stroke-width="2"/>';
+  g+='<text x="'+(X(-roomW)+4)+'" y="'+(Y(0)+rh+13)+'" class="tx sm">Service room</text><text x="'+(X(-roomW)+4)+'" y="'+(Y(0)+rh+25)+'" class="tx sm">panel to house: '+fmt(P)+' m</text>';
+  g+='<text x="'+(X(L)-6)+'" y="'+(Y(0)+14)+'" class="tx sm" text-anchor="end">Back (house end)</text>';
+  g+='<text x="'+(X(L/2))+'" y="'+(Y(W)+14)+'" class="tx sm" text-anchor="middle">Right wall</text>';
+  g+='<text x="'+(X(L/2))+'" y="'+(Y(0)-6)+'" class="tx sm" text-anchor="middle">Left wall (cable tray side)</text>';
+  /* cable tray */
+  g+='<rect x="'+(X(-roomW)-6)+'" y="'+(laneTop-9)+'" width="'+(X(L)+(endObjs.length?16+endObjs.length*6.5:12)-X(-roomW)+6)+'" height="'+(nL*laneGap+10)+'" rx="3" fill="var(--tray)" opacity=".55"/>';
+  g+='<text x="'+(X(L)-4)+'" y="'+(laneTop-13)+'" class="tx sm" text-anchor="end">Cable tray</text>';
+  /* decorations */
+  decos.forEach(d=>{
+    const dim=d.sys;
+    if(d.icon==='pad'){g+='<rect data-sys="'+dim+'" x="'+X(d.x0)+'" y="'+(Y(d.ym)-3.5)+'" width="'+((d.x1-d.x0)*sx)+'" height="7" fill="none" stroke="#1e88e5" stroke-width="1.2" stroke-dasharray="3 2"/>';return}
+    if(d.icon==='line'){g+='<line data-sys="'+dim+'" x1="'+X(d.x0)+'" x2="'+X(d.x1)+'" y1="'+Y(d.ym)+'" y2="'+Y(d.ym)+'" stroke="var(--muted)" stroke-width="3" opacity=".35"/>';return}
+    if(d.icon==='vline'){g+='<line data-sys="'+dim+'" x1="'+X(d.xm)+'" x2="'+X(d.xm)+'" y1="'+Y(d.y0)+'" y2="'+Y(d.y1)+'" stroke="var(--muted)" stroke-width="4" opacity=".4"/>';return}
+    if(d.icon==='lamps'){g+='<line data-sys="'+dim+'" x1="'+X(d.x0)+'" x2="'+X(d.x1)+'" y1="'+Y(d.ym)+'" y2="'+Y(d.ym)+'" stroke="#f9a825" stroke-width="1.4" stroke-dasharray="1 5" stroke-linecap="round" opacity=".9"/>';return}
+    g+='<g data-sys="'+dim+'">'+icon(d.icon,X(d.xm),Y(d.ym),d.size||Math.min(16,Math.max(9,hPx/Math.max(4,objs.fanCount||6)*0.8)))+'</g>';
+  });
+  /* span links (group buses) */
+  objs.forEach(o=>{if(!o.span)return;const c=Object.keys(o.cab)[0],col=c?STYLE[c].c:'var(--muted)';
+    if(o.spanAxis==='x')g+='<line data-sys="'+o.sys+'" x1="'+X(o.span[0])+'" x2="'+X(o.span[1])+'" y1="'+Y(o.ym)+'" y2="'+Y(o.ym)+'" stroke="'+col+'" stroke-width="1.2" opacity=".75"/>';
+    else g+='<line data-sys="'+o.sys+'" x1="'+X(o.xm)+'" x2="'+X(o.xm)+'" y1="'+Y(o.span[0])+'" y2="'+Y(o.span[1])+'" stroke="'+col+'" stroke-width="1.2" opacity=".75"/>'});
+  /* cables */
+  let paths='',icons='';
+  objs.forEach((o,oi)=>{
+    const p=pos(o),ks=Object.keys(o.cab).filter(k=>o.cab[k]>0);
+    ks.forEach(c=>{
+      const li=used.indexOf(c),jit=(li-(nL-1)/2)*2.2,s=STYLE[c];
+      const sx0=panelX+(li-(nL-1)/2)*2.6,ly=laneY(c);
+      let d='M'+sx0.toFixed(1)+' '+(panelY-12)+'V'+ly;
+      if(o.route==='local'){d='M'+panelX.toFixed(1)+' '+(panelY+12)+'V'+p.y.toFixed(1)+'H'+(p.x+8).toFixed(1)}
+      else if(o.route==='end'){const xo=o.xout+(li-(nL-1)/2)*0.9;d+='H'+xo.toFixed(1)+'V'+p.y.toFixed(1)+'H'+(p.x+7).toFixed(1)}
+      else{d+='H'+(p.x+jit).toFixed(1)+'V'+p.y.toFixed(1)}
+      paths+='<path class="cb" data-o="'+oi+'" data-c="'+c+'" data-sys="'+o.sys+'" d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="'+s.w+'" stroke-dasharray="'+s.d+'" stroke-linejoin="round"/>';
+    });
+    const sz=o.sys==='vent'?Math.min(18,Math.max(10,hPx/Math.max(4,objs.fanCount||6)*0.9)):17;
+    icons+='<g class="ob'+(o.movable?' mv':'')+(o.moved?' mvd':'')+'" data-o="'+oi+'" data-sys="'+o.sys+'">'+icon(o.icon,p.x,p.y,sz)+(o.span&&o.spanAxis!=='x'?'':'')+
+      ($('tags').checked?'<text class="tg" x="'+(p.x+sz*0.62)+'" y="'+(p.y-sz*0.5)+'">'+esc(o.ref)+'</text>':'')+'</g>';
+  });
+  /* lane labels */
+  used.forEach(c=>{g+='<text x="'+(X(-roomW)-12)+'" y="'+(laneY(c)+3.5)+'" class="tx lane" text-anchor="end" fill="'+STYLE[c].c+'">'+esc(c)+'</text>'});
+  g+=paths+icons;
+  /* panel */
+  g+=icon('panel',panelX,panelY,28)+'<text x="'+(panelX+17)+'" y="'+(panelY+4)+'" class="tx sm">Panel</text>';
+  /* dimensions */
+  const dy=Y(W)+70;
+  g+='<g class="dim"><path d="M'+X(0)+' '+dy+'H'+X(L)+'M'+X(0)+' '+(dy-4)+'V'+(dy+4)+'M'+X(L)+' '+(dy-4)+'V'+(dy+4)+'"/><text x="'+X(L/2)+'" y="'+(dy+16)+'" text-anchor="middle" class="tx">'+fmt(L)+' m</text><text x="'+X(0)+'" y="'+(dy+16)+'" class="tx sm">Front (house start)</text><text x="'+X(L)+'" y="'+(dy+16)+'" text-anchor="end" class="tx sm">Back (house end)</text></g>';
+  g+='<text x="'+(X(-roomW)-10)+'" y="'+(Y(W/2)+4)+'" class="tx" text-anchor="middle" transform="rotate(-90 '+(X(-roomW)-10)+' '+(Y(W/2))+')">'+fmt(W)+' m</text>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" id="svg" width="'+wd*st.zoom+'" height="'+ht*st.zoom+'" viewBox="0 0 '+wd+' '+ht+'" role="img" aria-label="House layout from above">'+
+   '<style>.tx{font:500 11.5px IBM Plex Sans,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--floor);stroke-width:2.5px}.tx.sm{font-size:10.5px;fill:var(--muted)}.tx.lane{font:500 10px IBM Plex Mono,monospace}.tg{font:500 9px IBM Plex Mono,monospace;fill:var(--ink);paint-order:stroke;stroke:var(--floor);stroke-width:2.4px}'+
+   '.ic{fill:var(--card);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}.ic *{vector-effect:non-scaling-stroke}.fl{fill:#ff9800;stroke:none}.bl{fill:#42a5f5;stroke:none}.dim path{stroke:var(--muted);fill:none;stroke-width:1.2}.gl{stroke:var(--muted);stroke-width:.6;opacity:.28}.gl.mj{opacity:.5}.rl path{stroke:var(--ink);fill:none;stroke-width:1.1}.sb path{stroke-width:2}'+
+   '.cb{transition:opacity .12s}.dimmed{opacity:.12}.hide{display:none}.ob{cursor:default}.ob.mv{cursor:grab;touch-action:none}.ob.mvd .ic{stroke:#e65100;stroke-width:2.2}</style>'+g+'</svg>';
+  $('canvas').innerHTML=svg;
+  S.model=M;S.used=used;
+  return M;
+}
+function render(){
+  const S=st;if(!S.inputs)return;
+  const M=draw(S),I=S.inputs;
+  $('houseTitle').textContent=(I.customer?String(I.customer):'House')+' - '+fmt(M.L)+' × '+fmt(M.W)+' m';
+  $('houseSub').textContent=[I.mgmt,I.vent_type?('Ventilation '+I.vent_type.toLowerCase()):''].filter(Boolean).join(' · ');
+  /* legend */
+  const lg=$('legend');lg.textContent='';
+  CABLES.filter(c=>M.total[c]||M.dt[c]).forEach(c=>{
+    const s=STYLE[c];
+    const r=document.createElement('div');r.className='row'+(S.off.has(c)?' off':'');
+    r.innerHTML='<svg width="44" height="14" aria-hidden="true"><line x1="2" x2="42" y1="7" y2="7" stroke="'+s.c+'" stroke-width="'+s.w+'" stroke-dasharray="'+s.d+'"/></svg><span class="name">'+esc(c)+'</span><span class="tot">'+fmt(M.total[c]+(M.dt[c]||0))+' m'+(M.dt[c]?'<i style="color:#e65100;font-style:normal"> ('+(M.dt[c]>0?'+':'')+fmt(M.dt[c])+')</i>':'')+'</span>';
+    r.setAttribute('role','button');r.tabIndex=0;r.setAttribute('aria-pressed',String(!S.off.has(c)));
+    const tg=()=>{S.off.has(c)?S.off.delete(c):S.off.add(c);r.classList.toggle('off');r.setAttribute('aria-pressed',String(!S.off.has(c)));applyFilter()};
+    r.addEventListener('click',tg);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
+    lg.appendChild(r);
+  });
+  /* chips */
+  const ch=$('chips');ch.textContent='';
+  Object.keys(SYS).filter(k=>M.objs.some(o=>o.sys===k)).forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=SYS[k];b.setAttribute('aria-pressed',String(!S.offSys.has(k)));
+    b.addEventListener('click',()=>{S.offSys.has(k)?S.offSys.delete(k):S.offSys.add(k);b.setAttribute('aria-pressed',String(!S.offSys.has(k)));applyFilter()});
+    ch.appendChild(b);
+  });
+  /* table */
+  const tb=document.querySelector('#tbl tbody');tb.textContent='';
+  M.objs.forEach((o,oi)=>{
+    const ks=Object.keys(o.cab).filter(k=>o.cab[k]>0);
+    if(!ks.length){const tr=document.createElement('tr');tr.dataset.o=oi;tr.innerHTML='<td class="ref">'+esc(o.ref)+'</td><td>'+esc(SYS[o.sys])+'</td><td>'+esc(o.name)+'</td><td colspan="2" style="color:var(--muted)">no cable</td>';tb.appendChild(tr);return}
+    ks.forEach((c,i)=>{
+      const tr=document.createElement('tr');tr.dataset.o=oi;
+      tr.innerHTML='<td class="ref">'+(i===0?esc(o.ref)+(o.moved?' ●':''):'')+'</td><td>'+(i===0?esc(SYS[o.sys]):'')+'</td><td>'+(i===0?esc(o.name):'')+'</td><td><span class="sw" style="border-color:'+STYLE[c].c+'"></span>'+esc(c)+'</td><td class="num">'+fmt(o.cab[c])+(o.moved?' <span style="color:var(--muted)">(Excel '+fmt(o.cab0[c])+')</span>':'')+'</td>';
+      tb.appendChild(tr);
+    });
+  });
+  const mv=M.objs.filter(o=>o.moved);
+  const mvEl=$('moved');
+  if(!mv.length)mvEl.textContent='Drag any item in the drawing to move it. The cable length changes with it.';
+  else{mvEl.textContent='';const tb=document.createElement('table');tb.className='mvt';tb.innerHTML='<thead><tr><th>Item</th><th>Along (m)</th><th>Across (m)</th><th>Moved</th></tr></thead>';const bd=document.createElement('tbody');
+    mv.forEach(o=>{const tr=document.createElement('tr');const dx=o.xm-o.orig.xm,dy=o.ym-o.orig.ym;
+      tr.innerHTML='<td><b>'+esc(o.ref)+'</b> '+esc(o.name)+'</td><td><input type="number" step="0.1" min="0" max="'+M.L+'" value="'+fmt(o.xm)+'" data-k="'+esc(o.key)+'" data-a="x" aria-label="'+esc(o.ref)+' along the house (m)"></td><td><input type="number" step="0.1" value="'+fmt(o.ym)+'" data-k="'+esc(o.key)+'" data-a="y" aria-label="'+esc(o.ref)+' across the house (m)"></td><td class="mvd">'+(dx>=0?'+':'')+fmt(dx)+' / '+(dy>=0?'+':'')+fmt(dy)+' m</td>';
+      bd.appendChild(tr)});
+    tb.appendChild(bd);mvEl.appendChild(tb);
+    tb.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{const k=i.dataset.k,m=st.moves[k];if(!m)return;m[i.dataset.a]=N(i.value);if(i.dataset.a==='x')m.x=Math.max(0,Math.min(M.L,m.x));render();ctx.changed()}));
+    const p=document.createElement('p');p.className='note';p.textContent='Along = meters from the house start. Across = meters from the left wall (tray side). Moved = change from the standard position.';mvEl.appendChild(p)}
+  applyFilter();bind();
+  const bad=[];
+  if(I.vent_type==='Per Group'&&N(I.vent_fans)!==(M.objs.fanCount||0))bad.push('Ventilation: the groups add up to '+(M.objs.fanCount||0)+' fans but Number of fans is '+N(I.vent_fans)+'.');
+  note(bad.length?bad.join(' '):'',bad.length?'bad':'');
+}
+function applyFilter(){
+  const svg=$('svg');if(!svg)return;
+  svg.querySelectorAll('[data-sys]').forEach(e=>e.classList.toggle('hide',st.offSys.has(e.dataset.sys)));
+  svg.querySelectorAll('.cb').forEach(e=>e.classList.toggle('hide',st.off.has(e.dataset.c)||st.offSys.has(e.dataset.sys)));
+}
+
+let tip=null;
+function showTip(e,o){
+  const ks=Object.keys(o.cab).filter(k=>o.cab[k]>0);
+  tip.innerHTML='<b>'+esc(o.ref)+' · '+esc(o.name)+'</b>'+(ks.length?ks.map(k=>'<div class="l">'+esc(k)+' · '+fmt(o.cab[k])+' m'+(o.moved?' (Excel '+fmt(o.cab0[k])+')':'')+'</div>').join('')+(o.movable?'<div class="l" style="opacity:.7">drag to move</div>':''):'<div class="l">no cable</div>');
+  tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';
+}
+function highlight(oi){
+  const svg=$('svg');
+  svg.querySelectorAll('.cb').forEach(e=>e.classList.toggle('dimmed',oi!==null&&e.dataset.o!=oi));
+  document.querySelectorAll('#tbl tbody tr').forEach(r=>r.classList.toggle('hl',oi!==null&&r.dataset.o==oi));
+}
+function bind(){
+  document.querySelectorAll('#tbl tbody tr').forEach(r=>{
+    r.addEventListener('mouseenter',()=>highlight(+r.dataset.o));r.addEventListener('mouseleave',()=>highlight(null));
+  });
+}
+
+let drag=null,raf=0;
+function dragTip(e){
+  if(!drag||!st.model)return;
+  const o=st.model.objs[drag.oi];if(!o)return;
+  const ks=Object.keys(o.cab).filter(k=>o.cab0[k]>0);
+  const dx=o.xm-o.orig.xm,dy=o.ym-o.orig.ym;
+  tip.innerHTML='<b>'+esc(o.ref)+' · '+esc(o.name)+'</b><div class="l">'+fmt(o.xm)+' m from the house start · '+fmt(o.ym)+' m from the left wall</div>'+
+   '<div class="l">Moved '+(dx>=0?'+':'')+fmt(dx)+' m along, '+(dy>=0?'+':'')+fmt(dy)+' m across</div>'+
+   ks.map(k=>'<div class="l">'+esc(k)+' · '+fmt(o.cab[k])+' m ('+(o.delta>=0?'+':'')+fmt(o.delta)+')</div>').join('');
+  tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+18)+'px';tip.style.top=(e.clientY+18)+'px';
+}
+
+const objAt=t=>{const g=t.closest&&t.closest('.ob');return g?{g,o:st.model.objs[+g.dataset.o]}:null};
+let winBound=false;
+function bindCanvas(){
+$('canvas').addEventListener('mouseover',e=>{const h=objAt(e.target);if(h&&!drag){showTip(e,h.o);highlight(+h.g.dataset.o)}});
+$('canvas').addEventListener('mousemove',e=>{const h=objAt(e.target);if(h&&!drag)showTip(e,h.o)});
+$('canvas').addEventListener('mouseout',e=>{if(objAt(e.target)&&!drag){tip.hidden=true;highlight(null)}});
+$('canvas').addEventListener('pointerdown',e=>{
+  const h=objAt(e.target);if(!h||!h.o.movable)return;
+  if(ctx.readOnly&&ctx.readOnly()){note('This project is locked. Items cannot be moved.','bad');return}
+  e.preventDefault();drag={oi:+h.g.dataset.o,key:h.o.key,moved:false};tip.hidden=true;
+});
+}
+function bindWindow(){
+  if(winBound)return;winBound=true;
+window.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const svg=$('svg'),G=st.geo,pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+    const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    let x=(p.x-G.ox)/G.sx,y=(p.y-G.oy)/G.sy;
+    const sn=N($('snap').value)||0.1;x=Math.max(0,Math.min(G.L,Math.round(x/sn)*sn));
+    if(Math.abs(p.y-(G.oy+0.9*G.sy))<9)y=0.9;
+    else if(Math.abs(p.y-(G.oy+(G.W-0.9)*G.sy))<9)y=G.W-0.9;
+    else y=Math.max(-0.5,Math.min(G.W+80/G.sy,Math.round(y/sn)*sn));
+    st.moves[drag.key]={x,y};drag.moved=true;
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw(st);applyFilter();dragTip(e)});
+  });
+  
+  window.addEventListener('pointerup',()=>{if(drag){const m=drag.moved;drag=null;tip.hidden=true;if(m){render();ctx.changed()}}});
+}
+function note(msg,cls){const n=$('notice');n.hidden=!msg;n.className='notice'+(cls?' '+cls:'');n.textContent=msg||''}
+async function saveFile(name,blob){
+  try{if(typeof claude!=='undefined'&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});return true}}}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(e){return false}
+}
+function buildReport(){
+  const S=st;if(!S.inputs)return '';
+  const M=draw(S),I=S.inputs;
+  const svgEl=$('svg');
+  const where=o=>o.local?'next to the panel':o.alarmOut?'outside the back wall':(o.out==='bottom'?'outside the right wall, ':'')+fmt(o.xm)+' m from the house start'+(o.out==='bottom'?'':(o.ym<M.W/2?', left side':', right side'));
+  const title=(I.customer?String(I.customer):'House')+' - '+fmt(M.L)+' × '+fmt(M.W)+' m';
+  const sub='Panel to house: '+fmt(M.P)+' m'+(I.mgmt?' · '+esc(I.mgmt):'');
+  const pageFor=(sysKey,label)=>{
+    const objs=M.objs.map((o,i)=>({o,i})).filter(x=>!sysKey||x.o.sys===sysKey);
+    const clone=svgEl.cloneNode(true);
+    clone.removeAttribute('width');clone.removeAttribute('height');
+    clone.querySelectorAll('.hide').forEach(e=>e.classList.remove('hide'));
+    clone.querySelectorAll('.dimmed').forEach(e=>e.classList.remove('dimmed'));
+    if(sysKey)clone.querySelectorAll('[data-sys]').forEach(e=>{if(e.dataset.sys!==sysKey)e.remove()});
+    const usedC=new Set();objs.forEach(x=>Object.keys(x.o.cab).forEach(k=>{if(x.o.cab[k]>0)usedC.add(k)}));
+    if(sysKey)clone.querySelectorAll('text.lane').forEach(t=>{if(!usedC.has(t.textContent))t.remove()});
+    const tot={};objs.forEach(x=>{for(const k in x.o.cab)if(x.o.cab[k]>0)tot[k]=(tot[k]||0)+x.o.cab[k]});
+    let rows='';
+    const base=o=>/^Alarm/.test(o.name)?o.name:String(o.name).replace(/\s*\(.*?\)/g,'').replace(/\s\d+(?=\s|$)/g,'').trim();
+    const gm=new Map();
+    objs.forEach(x=>{const k=x.o.sys+'|'+base(x.o);if(!gm.has(k))gm.set(k,{label:base(x.o),list:[]});gm.get(k).list.push(x.o)});
+    gm.forEach(g=>{
+      const l=g.list,ref=l.length>1?l[0].ref+' - '+l[l.length-1].ref:l[0].ref;
+      const ks=CABLES.filter(c=>l.some(o=>o.cab[c]>0));
+      if(!ks.length){rows+='<tr><td class="ref">'+esc(ref)+'</td><td>'+esc(g.label)+'</td><td class="num">'+l.length+'</td><td colspan="3" style="color:#777">no cable</td></tr>';return}
+      ks.forEach((c,i)=>{
+        const v=l.map(o=>o.cab[c]||0).filter(q=>q>0),mn=Math.min(...v),mx=Math.max(...v),sum=v.reduce((p,q)=>p+q,0);
+        rows+='<tr><td class="ref">'+(i?'':esc(ref))+'</td><td>'+(i?'':esc(g.label))+'</td><td class="num">'+(i?'':l.length)+'</td><td><span class="sw" style="border-color:'+STYLE[c].c+'"></span>'+esc(c)+'</td><td class="num">'+(fmt(mn)===fmt(mx)?fmt(mn):fmt(mn)+' - '+fmt(mx))+(v.length<l.length?' ('+v.length+' x)':'')+'</td><td class="num"><b>'+fmt(sum)+'</b></td></tr>';
+      });
+    });
+    const tt=CABLES.filter(c=>tot[c]).map(c=>esc(c)+': '+fmt(tot[c])+' m').join('   ·   ');
+    return '<section class="pg"><h1>'+esc(label)+'</h1><div class="sub">'+esc(title)+' · '+sub+'</div>'+clone.outerHTML+
+      (sysKey?'<table><thead><tr><th>Ref</th><th>Item</th><th class="num">Qty</th><th>Cable</th><th class="num">Each (m)</th><th class="num">Total (m)</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
+      '<div class="tot">Total for this page - '+(tt||'no cable')+'</div></section>';
+  };
+  let h=pageFor(null,'All systems');
+  Object.keys(SYS).filter(k=>M.objs.some(o=>o.sys===k)).forEach(k=>{h+=pageFor(k,SYS[k])});
+  return h;
+}
+function printAll(){
+  const doc=reportDoc();if(!doc)return;
+  let w=null;
+  try{w=window.open('','_blank')}catch(e){}
+  if(w){
+    w.document.open();w.document.write(doc+'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},400)}</scr'+'ipt>');w.document.close();
+    note('The report opened in a new tab. Choose "Save as PDF" in the print window. If nothing opened, use "Download report (.html)".','good');
+  }else{
+    note('The print window was blocked. Use "Download report (.html)", open the file and print it to PDF.','bad');
+  }
+}
+function reportDoc(){
+  const h=buildReport();if(!h)return '';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cable layout by system</title><style>'+
+   ':root{--ink:#1d2430;--muted:#5d6675;--line:#d6d2c6;--floor:#ece8dc;--wall:#2b3340;--tray:#c9c4b4;--card:#fff;--font:system-ui,Segoe UI,Arial,sans-serif;--mono:ui-monospace,Consolas,monospace}'+
+   '@page{size:A4 landscape;margin:9mm}body{margin:0;font:13px/1.4 var(--font);color:var(--ink);background:#fff}'+
+   '.pg{page-break-after:always;padding:8mm 6mm}.pg:last-child{page-break-after:auto}.pg h1{font-size:18px;margin:0 0 2px}.pg .sub{color:var(--muted);font-size:12px;margin-bottom:8px}'+
+   '.pg svg{width:100%;height:auto;max-height:118mm;display:block;border:1px solid var(--line)}table{border-collapse:collapse;width:100%;margin-top:8px;font-size:11px}th,td{padding:3px 8px;text-align:left;border-bottom:1px solid var(--line)}'+
+   'td.num,th.num{text-align:right}td.ref{font-family:var(--mono);font-weight:500}.sw{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:6px}.tot{margin-top:6px;font:11.5px var(--mono)}'+
+   '</style></head><body>'+h+'</body></html>';
+}
+async function downloadReport(){
+  const doc=reportDoc();if(!doc)return;
+  if(await saveFile('cable-layout-by-system.html',new Blob([doc],{type:'text/html'})))return;
+  try{await navigator.clipboard.writeText(doc);note('Downloads are not available here. The report code was copied to the clipboard.','good')}catch(_){note('Could not save the report.','bad')}
+}
+function bindStatic(){
+const setZoom=z=>{st.zoom=Math.max(.4,Math.min(3,z));const s=$('svg');if(s){const vb=s.viewBox.baseVal;s.setAttribute('width',vb.width*st.zoom);s.setAttribute('height',vb.height*st.zoom)}};
+$('zIn').addEventListener('click',()=>setZoom(st.zoom*1.25));
+$('zOut').addEventListener('click',()=>setZoom(st.zoom/1.25));
+$('zFit').addEventListener('click',()=>{const s=$('svg'),c=$('canvas');if(s)setZoom((c.clientWidth-14)/s.viewBox.baseVal.width)});
+$('btnSvg').addEventListener('click',async()=>{
+  const s=$('svg');if(!s)return;
+  const css=getComputedStyle(document.documentElement);
+  let txt=new XMLSerializer().serializeToString(s);
+  ['--floor','--wall','--ink','--muted','--card','--tray'].forEach(v=>{txt=txt.split('var('+v+')').join(css.getPropertyValue(v).trim())});
+  if(await saveFile('house-cable-layout.svg',new Blob([txt],{type:'image/svg+xml'})))return;
+  try{await navigator.clipboard.writeText(txt);note('Downloads are not available here. The SVG code was copied to the clipboard instead.','good')}
+  catch(_){note('Could not save or copy the drawing.','bad')}
+});
+$('mvReset').addEventListener('click',()=>{for(const k in st.moves)delete st.moves[k];render();ctx.changed()});
+$('mvCopy').addEventListener('click',async()=>{
+  const t=(st.model?st.model.objs.filter(o=>o.moved):[]).map(o=>o.ref+' - '+o.name+': '+fmt(o.xm)+' m from the house start, '+(o.ym<st.model.W/2?'left':'right')+' side, '+fmt(o.ym)+' m from the left wall').join('\n');
+  try{await navigator.clipboard.writeText(t||'Nothing moved.');note(t?'The list of moved items was copied.':'Nothing moved yet.','good')}catch(_){note('Could not copy. Select the list on the right and copy it by hand.','bad')}
+});
+  ['hw','rec','tags','exag','grid','snap'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='hw')ctx.opt.hw=N($('hw').value);if(id==='rec')ctx.opt.rec=N($('rec').value);render()}));
+  $('btnPrint').addEventListener('click',printAll);
+  $('btnRep').addEventListener('click',downloadReport);
+  $('mvApply').addEventListener('click',()=>{ctx.apply(true);render()});
+  $('mvUnapply').addEventListener('click',()=>{ctx.apply(false);render()});
+}
+function sync(){
+  st.inputs=ctx.inputs();st.rows=Layout.rowsFor(ctx.base());st.total=ctx.baseTotal();st.moves=ctx.moves;
+}
+function mount(root,c){
+  ctx=c;
+  const I0=ctx.inputs();
+  if(!(N(I0.length)>0&&N(I0.width)>0)){
+    root.innerHTML='<div style="background:#fff;border:1px solid #d9dee8;border-radius:10px;padding:28px;text-align:center;max-width:620px;margin:30px auto"><h3 style="margin:0 0 8px;color:#1f3864">No house to draw yet</h3><p style="color:#5d6879;margin:0 0 16px">Enter the length and width of the house on the Dashboard tab, and the drawing appears here. Or load the sample farm to see how it looks.</p><button id="lySample" style="background:#1f3864;color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer">Load sample farm</button></div>';
+    $('lySample').addEventListener('click',()=>ctx.loadSample());
+    return;
+  }
+  root.innerHTML=SKELETON;
+  $('hw').value=ctx.opt.hw;$('rec').value=ctx.opt.rec;
+  tip=$('tip');
+  sync();
+  bindStatic();bindCanvas();bindWindow();
+  render();
+  requestAnimationFrame(()=>{const f=$('zFit');if(f)f.click()});
+}
+window.LayoutView={print:()=>{if($('svg'))printAll()},mount,refreshApplied:()=>{const el=$('mvState');if(el)el.textContent=ctx.appliedText()}};
+const SKELETON = "<div id=\"layout\">\n<div class=\"notice\" id=\"notice\" hidden></div>\n<div class=\"lmain\">\n  <section class=\"lboard\" aria-label=\"House drawing\">\n    <div class=\"lboard-head\">\n      <strong id=\"houseTitle\">House</strong>\n      <span class=\"sub\" id=\"houseSub\"></span>\n      <span class=\"spacer\"></span>\n      <button class=\"btn small\" id=\"zOut\" type=\"button\" aria-label=\"Zoom out\">&minus;</button>\n      <button class=\"btn small\" id=\"zFit\" type=\"button\">Fit</button>\n      <button class=\"btn small\" id=\"zIn\" type=\"button\" aria-label=\"Zoom in\">+</button>\n      <button class=\"btn small\" id=\"btnSvg\" type=\"button\">Save SVG</button>\n      <button class=\"btn small primary\" id=\"btnPrint\" type=\"button\">Print all systems (PDF)</button>\n      <button class=\"btn small\" id=\"btnRep\" type=\"button\">Download report (.html)</button>\n    </div>\n    <div class=\"canvas\" id=\"canvas\"></div>\n  </section>\n  <aside class=\"rail\">\n    <div class=\"lpanel\">\n      <h2>Layout and order</h2>\n      <div id=\"mvState\" class=\"note\"></div>\n      <div class=\"btnrow\"><button class=\"btn small primary\" id=\"mvApply\" type=\"button\">Apply layout to order</button><button class=\"btn small\" id=\"mvUnapply\" type=\"button\">Remove from order</button></div>\n      <p class=\"note\">The order keeps the Excel rule lengths until you press Apply. Then the changes from the moved items are added to the cables.</p>\n    </div>\n    <div class=\"lpanel\">\n      <h2>Cables (per house)</h2>\n      <div class=\"leg\" id=\"legend\"></div>\n      <p class=\"note\">Click a cable to show or hide it. Line thickness follows the cable size.</p>\n    </div>\n    <div class=\"lpanel\">\n      <h2>Systems</h2>\n      <div class=\"chips\" id=\"chips\"></div>\n    </div>\n    <div class=\"lpanel\">\n      <h2>Drawing settings</h2>\n      <div class=\"set\">\n        <label for=\"hw\">Heater distance from the wall (m)</label><input type=\"number\" id=\"hw\" min=\"0\" step=\"1\" value=\"10\">\n        <label for=\"rec\">Recirculation fan distance from heater (m)</label><input type=\"number\" id=\"rec\" min=\"0\" step=\"1\" value=\"30\">\n        <label class=\"chk\"><input type=\"checkbox\" id=\"tags\" checked> Show reference tags</label>\n        <label class=\"chk\"><input type=\"checkbox\" id=\"exag\" checked> Widen the house for readability</label>\n        <label class=\"chk\"><input type=\"checkbox\" id=\"grid\" checked> Show meter grid</label>\n        <label for=\"snap\">Snap moves to</label><select id=\"snap\"><option value=\"0\">Free (0.1 m)</option><option value=\"0.5\" selected>0.5 m</option><option value=\"1\">1 m</option><option value=\"2\">2 m</option><option value=\"5\">5 m</option></select>\n      </div>\n      <p class=\"note\">These two distances only place the drawing. They do not change any cable length.</p>\n    </div>\n    <div class=\"lpanel\">\n      <h2>Moved items</h2>\n      <div id=\"moved\" class=\"note\">Drag any item in the drawing to move it. The cable length changes with it.</div>\n      <div class=\"btnrow\"><button class=\"btn small\" id=\"mvReset\" type=\"button\">Reset all</button><button class=\"btn small\" id=\"mvCopy\" type=\"button\">Copy list</button></div>\n      <p class=\"note\">Length changes are estimates from the drawing (tray run plus drop). Use them to adjust the order when the real layout differs from the standard rule.</p>\n    </div>\n  </aside>\n</div>\n<section class=\"lrefs\">\n  <h2>Cable references</h2>\n  <div class=\"tw\"><table id=\"tbl\"><thead><tr><th>Ref</th><th>System</th><th>Item</th><th>Cable</th><th class=\"num\">Length (m)</th></tr></thead><tbody></tbody></table></div>\n</section>\n<div class=\"tip\" id=\"tip\" hidden></div>\n</div>";
+})();
+</script>
+<script>window.__SAMPLE__={"customer":"Sample farm (example data)","sites":1,"site_houses":3,"length":110,"width":16,"panel":15,"eave":4,"mgmt":"Orion/Fortica","vent_type":"Per Group","vent_alarm":"Yes","vent_fans":14,"vent_groups":6,"vgrp_1_0":3,"vgrp_2_0":3,"vgrp_3_0":3,"vgrp_4_0":2,"vgrp_5_0":2,"vgrp_6_0":1,"wall_type":"V6D-3PH","wall_pos":"Both side walls","wall_n":4,"chim_type":"Per Fan","chim_power":"Three phase","chim_damper":"Yes","chim_alarm":"Yes","chim_n":4,"rec_type":"Per Fan","rec_alarm":"Yes","rec_fans":4,"heat_type":"DF","heat_n":4,"pumps_n":2,"pump_1_0":20,"pump_1_1":30,"pump_1_2":"Auto","pump_2_0":20,"pump_2_1":30,"pump_2_2":"Auto","winch_n":3,"winch_1_0":"Ridder","winch_1_1":10,"winch_2_0":"Rack & pinion","winch_2_1":55,"winch_3_0":"Rack & pinion","winch_3_1":55,"tunl_n":2,"tunl_1_0":"Smart Winch","tunl_1_1":8,"tunl_2_0":"Smart Winch","tunl_2_1":8,"s_temp":4,"s_otemp":1,"s_hum":1,"s_co":1,"s_nh3":1,"s_press":1,"s_silo":1,"s_t52":1,"sh_total":40,"sh_groups":2,"shg_1_0":40,"shg_1_1":20,"shg_2_0":40,"shg_2_1":20,"feed_lines":4,"feed_pos":"Back-side","feed_aug":1,"feed_augpos":"Middle of the house","feed_mid":"No","light_lines":4,"light_type":"ARA E27 LED","wm":"Yes","wm_dist":20,"aca_mid":150,"aca_last":300,"aca_flash":"Yes","trays":"Yes"};</script>
+<script>/* Shared database, sign-in and server calculation (Supabase).
+   The cable rules stay on the server: the page sends the inputs and gets back the results. */
+(function () {
+  'use strict';
+  const SB_URL = 'https://yhzalsimwjmlplvufviz.supabase.co';
+  const SB_KEY = 'sb_publishable_SsLzyE6dUYSbGj95VZPG1w_vCOVUeaO';   // public key, protected by row level security
+  let sb = null, me = null, people = {};
+
+  // ------------------------------------------------------------------ sign-in screen
+  const LOGO = () => (document.querySelector('header img') || {}).src || '';
+  function screen(title, bodyHtml) {
+    let el = document.getElementById('auth');
+    if (!el) { el = document.createElement('div'); el.id = 'auth'; document.body.append(el); }
+    el.hidden = false;
+    el.innerHTML = '<div class="authbox"><img alt="Poultec" src="' + LOGO() + '"><h2>' + title + '</h2>' + bodyHtml + '</div>';
+    document.body.classList.add('locked');
+    return el;
+  }
+  function hideScreen() { const el = document.getElementById('auth'); if (el) el.hidden = true; document.body.classList.remove('locked'); }
+  const msg = (el, text, ok) => { const m = el.querySelector('.amsg'); m.textContent = text || ''; m.className = 'amsg' + (ok ? ' ok' : ''); };
+
+  function loginScreen(note, noteOk) {
+    const el = screen('Cable Calculator - sign in',
+      '<form id="aLogin"><label>Email<input id="aEmail" type="email" autocomplete="username" required></label>' +
+      '<label>Password<input id="aPass" type="password" autocomplete="current-password" required></label>' +
+      '<button class="pbtn" type="submit">Sign in</button></form>' +
+      '<p class="amsg"></p><p><a href="#" id="aForgot">Forgot password or first time here?</a></p>');
+    if (note) msg(el, note, noteOk);
+    el.querySelector('#aLogin').onsubmit = async (e) => {
+      e.preventDefault(); msg(el, 'Signing in...', true);
+      const { error } = await sb.auth.signInWithPassword({ email: el.querySelector('#aEmail').value.trim(), password: el.querySelector('#aPass').value });
+      if (error) msg(el, error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message);
+      else { msg(el, ''); await enter(); }
+    };
+    el.querySelector('#aForgot').onclick = (e) => { e.preventDefault(); forgotScreen(el.querySelector('#aEmail').value); };
+  }
+  function forgotScreen(email) {
+    const el = screen('Set or reset your password',
+      '<p class="hint">Enter your email. You get a link to set a new password. Only invited users can sign in.</p>' +
+      '<form id="aForgotF"><label>Email<input id="aEmail2" type="email" required></label><button class="pbtn" type="submit">Send the link</button></form>' +
+      '<p class="amsg"></p><p><a href="#" id="aBack">Back to sign in</a></p>');
+    el.querySelector('#aEmail2').value = email || '';
+    el.querySelector('#aForgotF').onsubmit = async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.resetPasswordForEmail(el.querySelector('#aEmail2').value.trim(), { redirectTo: location.origin + location.pathname });
+      msg(el, error ? error.message : 'If this email is invited, a link is on its way. Open it on this device.', !error);
+    };
+    el.querySelector('#aBack').onclick = (e) => { e.preventDefault(); loginScreen(); };
+  }
+  function passwordScreen(first) {
+    return new Promise((resolve) => {
+      const el = screen(first ? 'Welcome - choose your password' : 'Choose a new password',
+        '<form id="aSet"><label>New password<input id="aP1" type="password" autocomplete="new-password" minlength="8" required></label>' +
+        '<label>Repeat it<input id="aP2" type="password" autocomplete="new-password" minlength="8" required></label>' +
+        '<button class="pbtn" type="submit">Save password</button></form><p class="amsg"></p><p class="hint">At least 8 characters.</p>');
+      el.querySelector('#aSet').onsubmit = async (e) => {
+        e.preventDefault();
+        const p1 = el.querySelector('#aP1').value, p2 = el.querySelector('#aP2').value;
+        if (p1 !== p2) { msg(el, 'The two passwords are not the same.'); return; }
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) { msg(el, error.message); return; }
+        resolve();
+      };
+    });
+  }
+
+  // ------------------------------------------------------------------ session
+  let onReady = null;
+  async function enter() {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) { loginScreen(); return; }
+    const { data: prof } = await sb.from('profiles').select('id,email,full_name,role').eq('id', user.id).maybeSingle();
+    me = { id: user.id, email: user.email, name: (prof && prof.full_name) || user.email, role: (prof && prof.role) || 'logistics' };
+    const { data: all } = await sb.from('profiles').select('id,email,full_name');
+    people = {}; (all || []).forEach((p) => { people[p.id] = p.full_name || p.email; });
+    hideScreen();
+    if (onReady) { const f = onReady; onReady = null; f(me); }
+  }
+  async function start(ready) {
+    onReady = ready;
+    if (!window.supabase || !window.supabase.createClient) { screen('No connection', '<p class="amsg">The page could not load its sign-in module. Check the internet connection and reload.</p>'); return; }
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const linkType = hash.get('type'), linkErr = hash.get('error_description') || hash.get('error');
+    sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true } });
+    let recovering = linkType === 'recovery' || linkType === 'invite';
+    sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') recovering = true; if (ev === 'SIGNED_OUT') location.reload(); });
+    const { data: { session } } = await sb.auth.getSession();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (linkErr && !session) { loginScreen(/expired|invalid/i.test(linkErr) ? 'This link has expired or was already used. Use "Forgot password" to get a new one.' : linkErr); return; }
+    if (session && recovering) { await passwordScreen(linkType === 'invite'); }
+    if (session) await enter(); else loginScreen();
+  }
+  async function signOut() { await sb.auth.signOut(); }
+
+  // ------------------------------------------------------------------ calculation
+  async function calc(body) {
+    const { data, error } = await sb.functions.invoke('calc', { body });
+    if (error) {
+      let m = error.message;
+      try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (_) { /* keep message */ }
+      throw new Error(m);
+    }
+    if (data && data.error) throw new Error(data.error);
+    return data;
+  }
+
+  // ------------------------------------------------------------------ data
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const custOf = (r) => ({ id: r.id, name: r.name, country: r.country || '', notes: r.notes || '', created: Date.parse(r.created_at) });
+  const projOf = (r) => ({ id: r.id, customerId: r.customer_id, name: r.name, type: r.type, status: r.status, locked: r.locked,
+    updated: Date.parse(r.updated_at), updatedBy: r.updated_by, data: r.data || {} });
+  const P_COLS = 'id,customer_id,name,type,status,locked,updated_at,updated_by,data';
+  async function loadAll() {
+    const [c, p] = await Promise.all([sb.from('customers').select('*').order('name'), sb.from('projects').select(P_COLS)]);
+    return { customers: ok(c).map(custOf), projects: ok(p).map(projOf) };
+  }
+  const addCustomer = async (c) => custOf(ok(await sb.from('customers').insert({ name: c.name, country: c.country || null, notes: c.notes || null }).select().single()));
+  const updateCustomer = async (id, f) => custOf(ok(await sb.from('customers').update(f).eq('id', id).select().single()));
+  const deleteCustomer = async (id) => ok(await sb.from('customers').delete().eq('id', id));
+  const addProject = async (p) => projOf(ok(await sb.from('projects').insert({ customer_id: p.customerId, name: p.name, type: p.type, data: p.data }).select(P_COLS).single()));
+  const updateProject = async (id, f) => projOf(ok(await sb.from('projects').update(f).eq('id', id).select(P_COLS).single()));
+  const deleteProject = async (id) => ok(await sb.from('projects').delete().eq('id', id));
+  async function getProject(id) { const r = ok(await sb.from('projects').select(P_COLS).eq('id', id).maybeSingle()); return r ? projOf(r) : null; }
+  const historyOf = async (id) => ok(await sb.from('project_history').select('id,at,by,action,status').eq('project_id', id).order('at', { ascending: false }).limit(30));
+  const commentsOf = async (id) => ok(await sb.from('comments').select('id,body,by,at').eq('project_id', id).order('at'));
+  const addComment = async (id, body) => ok(await sb.from('comments').insert({ project_id: id, body, by: me.id }));
+  const deleteComment = async (cid) => ok(await sb.from('comments').delete().eq('id', cid));
+  async function getRules() { return ok(await sb.from('rules').select('settings,meta,updated_at').eq('id', 1).single()); }
+  async function saveSettings(settings) { return ok(await sb.from('rules').update({ settings, updated_at: new Date().toISOString(), updated_by: me.id }).eq('id', 1)); }
+  async function getLists() { const r = ok(await sb.from('lists').select('data').eq('id', 1).maybeSingle()); return (r && r.data) || {}; }
+  async function saveLists(data) { return ok(await sb.from('lists').update({ data }).eq('id', 1)); }
+
+  window.Cloud = {
+    start, signOut, calc,
+    me: () => me, isAdmin: () => !!me && me.role === 'admin', who: (id) => people[id] || 'someone',
+    loadAll, addCustomer, updateCustomer, deleteCustomer, addProject, updateProject, deleteProject, getProject,
+    historyOf, commentsOf, addComment, deleteComment, getRules, saveSettings, getLists, saveLists,
+  };
+})();
+</script>
+<script>(function () {
+  'use strict';
+  const C = window.PoultecConst, SC = window.PoultecSchema, LY = window.PoultecLayout, CL = window.Cloud;
+  const KEY = 'poultec.cablecalc.v2';          // unsaved scratch work in this browser
+  const LAST = 'poultec.lastproject.v2';       // last open project id
+  const eq = SC.eq;
+
+  const state = { inputs: {}, packs: {}, lists: JSON.parse(JSON.stringify(SC.DEFAULT_LISTS)), moves: {}, applied: false, opt: { hw: 10, rec: 30 } };
+  let movedCount = 0;
+  let tab = 'projects';
+  const greyRules = [];   // {el, off(v)}
+  const fieldEls = {};    // key -> element
+
+  // ------------------------------------------------------------------ calculation (on the server) + layout
+  const zeroRow = (item, unit) => ({ item, unit, perHouse: 0, houses: 0, allHouses: 0, siteLevel: 0, net: 0, margin: 0, withMargin: 0, pack: unit === 'pcs' ? 1 : 100, packs: 0, orderQty: 0, perSite: 0 });
+  function emptyResult(status) {
+    const z = {}; C.CABLES.forEach((c) => { z[c] = 0; });
+    return { rows: [], sections: [], house: Object.assign({}, z), adjust: {}, site: Object.assign({}, z), siteRows: [], order: C.CABLES.map((c) => zeroRow(c, 'm')),
+      trays: [zeroRow('Cable tray 20 cm', 'm'), zeroRow('Cable tray 10 cm', 'm'), zeroRow('Cable tray supports', 'pcs')], totals: {}, houses: 0, warnings: [], missing: [], status: status || 'Calculating...' };
+  }
+  let base = emptyResult(), result = base, calcSeq = 0, calcFailed = false;
+  async function recompute(fresh) {
+    const my = ++calcSeq;
+    try {
+      const r = await CL.calc({ inputs: state.inputs, packs: state.packs, fresh: !!fresh });
+      if (my !== calcSeq) return false;
+      base = r.base;
+      const M = LY.build({ inputs: state.inputs, rows: LY.rowsFor(base), total: baseTotal() }, state.opt, state.moves);
+      movedCount = M.objs.filter((o) => o.moved).length;
+      const dt = {}; for (const k in M.dt) if (Math.abs(M.dt[k]) > 1e-9) dt[k] = M.dt[k];
+      if (state.applied && movedCount && Object.keys(dt).length) {
+        const r2 = await CL.calc({ inputs: state.inputs, packs: state.packs, adjust: dt });
+        if (my !== calcSeq) return false;
+        result = r2.result || r2.base;
+      } else result = base;
+      calcFailed = false;
+    } catch (e) {
+      if (my !== calcSeq) return false;
+      calcFailed = true;
+      result = emptyResult('Calculation failed: ' + (e.message || e) + '. Check the internet connection.');
+    }
+    return true;
+  }
+  function baseTotal() { const o = {}; for (const k in base.house) if (Math.abs(base.house[k]) > 1e-9) o[k] = base.house[k]; return o; }
+  function appliedText() {
+    if (!movedCount) return 'No items moved. The order uses the standard rule lengths.';
+    if (state.applied) {
+      const adj = result.adjust || {}, ks = Object.keys(adj);
+      return 'Applied: ' + movedCount + ' moved item(s) change the order' + (ks.length ? ' (' + ks.map((k) => k + ' ' + (adj[k] > 0 ? '+' : '') + fmt(adj[k]) + ' m').join(', ') + ' per house).' : '.');
+    }
+    return movedCount + ' item(s) moved. Not in the order yet - press Apply.';
+  }
+  const layoutCtx = {
+    opt: state.opt, moves: state.moves,
+    inputs: () => state.inputs, base: () => base, baseTotal,
+    readOnly: () => readOnly(),
+    apply: (flag) => { if (readOnly()) return; state.applied = !!flag; afterLayout(); },
+    changed: () => { if (readOnly()) return; afterLayout(); },
+    appliedText,
+    loadSample: () => { if (readOnly()) return; state.inputs = Object.assign({}, window.__SAMPLE__); resetLayout(); update(false, true); },
+  };
+  function afterLayout() {
+    recompute().then((ok) => { if (ok) window.LayoutView.refreshApplied(); });
+    queueSave();
+  }
+
+  // ------------------------------------------------------------------ helpers
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const k in attrs || {}) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== false && attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return e;
+  }
+  const fmt = (x, d) => (isFinite(x) ? x : 0).toLocaleString('en-US', { minimumFractionDigits: d === undefined ? 1 : d, maximumFractionDigits: d === undefined ? 1 : d });
+  const dash = (x, d) => (Math.abs(x) < 1e-9 ? '-' : fmt(x, d));
+  const listOf = (l) => (l === '@brands' ? state.lists.brands : l === '@lamps' ? state.lists.lamps : l);
+  const nz = (x) => { const t = Number(x); return isFinite(t) && x !== '' && x !== null && x !== undefined ? t : 0; };
+  const errText = (e) => String((e && e.message) || e);
+
+  // ------------------------------------------------------------------ customers and projects (shared database)
+  const TYPES = [{ id: 'broiler', label: 'Broiler', ready: true }, { id: 'broiler_breeder', label: 'Broiler breeder' },
+    { id: 'layer_breeder', label: 'Layer breeder' }, { id: 'cage_layer', label: 'Cage layer production' }];
+  const STATUSES = ['Draft', 'Submitted', 'Approved'];
+  const store = { customers: [], projects: [], currentId: null };
+  const typeLabel = (id) => (TYPES.find((x) => x.id === id) || TYPES[0]).label;
+  const curProject = () => store.projects.find((p) => p.id === store.currentId) || null;
+  const isAdmin = () => CL.isAdmin();
+  function readOnly() { const p = curProject(); return !!p && !isAdmin() && (p.locked || p.status === 'Approved'); }
+
+  let saveTimer = null, saving = Promise.resolve();
+  function setSaved(text, bad) { const el = document.getElementById('saved'); if (el) { el.textContent = text; el.className = 'saved' + (bad ? ' bad' : ''); } }
+  function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 700); const p = curProject(); if (p && !readOnly()) setSaved('Saving...'); }
+  function save() {
+    clearTimeout(saveTimer);
+    const p = curProject();
+    if (!p) { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { /* storage can be unavailable */ } return saving; }
+    if (readOnly()) return saving;
+    const data = JSON.parse(JSON.stringify(snapshot()));
+    const summary = calcFailed ? null : { houses: result.houses, order: result.order.filter((r) => r.orderQty > 0).map((r) => [r.item, r.orderQty]), trays: result.trays.map((r) => [r.item, r.orderQty]) };
+    saving = saving.then(() => CL.updateProject(p.id, Object.assign({ data }, summary ? { result: summary } : {})))
+      .then((row) => { Object.assign(p, row); setSaved('Saved'); })
+      .catch((e) => { setSaved('Not saved: ' + errText(e), true); });
+    return saving;
+  }
+  function snapshot() {
+    return { inputs: state.inputs, packs: state.packs, layout: { moves: state.moves, applied: state.applied, opt: state.opt } };
+  }
+  function adopt(s) {
+    state.inputs = {}; state.packs = {};
+    for (const k in (s.inputs || {})) { const v = s.inputs[k]; if (typeof v === 'number' || typeof v === 'string') state.inputs[k] = v; }
+    for (const k in (s.packs || {})) if (C.CABLES.includes(k) && Number(s.packs[k]) > 0) state.packs[k] = Number(s.packs[k]);
+    for (const k in state.moves) delete state.moves[k];
+    const ly = s.layout || {};
+    for (const k in (ly.moves || {})) { const m = ly.moves[k]; if (m && isFinite(Number(m.x)) && isFinite(Number(m.y)) && /^[a-z]+:[A-Z-]+\d*$/.test(k)) state.moves[k] = { x: Number(m.x), y: Number(m.y) }; }
+    state.applied = !!ly.applied;
+    state.opt.hw = isFinite(Number((ly.opt || {}).hw)) ? Number(ly.opt.hw) : 10;
+    state.opt.rec = isFinite(Number((ly.opt || {}).rec)) ? Number(ly.opt.rec) : 30;
+  }
+  function loadScratch() {
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') adopt(s); } catch (e) { /* ignore */ }
+  }
+  function remember() { try { if (store.currentId) localStorage.setItem(LAST, store.currentId); else localStorage.removeItem(LAST); } catch (e) { /* ignore */ } }
+
+  // ------------------------------------------------------------------ form
+  function validOf(f, v) {
+    if (v === undefined || v === '') return true;
+    if (f.kind === 'int') return Number.isInteger(v) && v >= 0 && v <= (f.hi || 1000);
+    if (f.kind === 'num') return typeof v === 'number' && v >= 0 && v <= (f.hi || 100000);
+    return true;
+  }
+  function makeInput(f, key, off) {
+    let el;
+    if (f.kind === 'list') {
+      el = h('select', { class: 'in' }, h('option', { value: '' }, ''), listOf(f.list).map((o) => h('option', { value: o }, o)));
+      el.value = state.inputs[key] === undefined ? '' : String(state.inputs[key]);
+    } else {
+      el = h('input', { class: 'in', type: f.kind === 'text' ? 'text' : 'number', step: f.kind === 'int' ? '1' : 'any', min: '0', inputmode: f.kind === 'text' ? 'text' : 'decimal' });
+      el.value = state.inputs[key] === undefined ? '' : state.inputs[key];
+    }
+    el.dataset.k = key;
+    el.addEventListener('input', () => {
+      const raw = el.value;
+      if (raw === '') delete state.inputs[key];
+      else if (f.kind === 'int' || f.kind === 'num') { const t = Number(raw); if (isFinite(t)) state.inputs[key] = t; }
+      else state.inputs[key] = raw;
+      update();
+    });
+    fieldEls[key] = { el, f, off };
+    return el;
+  }
+
+  function buildForm() {
+    for (const k in fieldEls) delete fieldEls[k];
+    const wrap = h('div');
+    SC.sections.forEach((sec, idx) => {
+      const body = h('div', { class: 'body' });
+      for (const f of sec.fields) {
+        body.append(h('div', { class: 'row' },
+          h('div', { class: 'lbl' }, f.label, f.unit ? h('span', { class: 'u' }, ' (' + f.unit + ')') : '', f.help ? h('small', {}, f.help) : ''),
+          makeInput(f, f.k, f.off)));
+        if (f.k === 'site_houses') body.append(h('div', { class: 'row' }, h('div', { class: 'lbl' }, 'Total houses (calculated)'), h('div', { class: 'calc', id: 'total-houses' }, '0')));
+      }
+      for (const t of sec.tables || []) {
+        if (t.help) body.append(h('div', { class: 'hint' }, t.help));
+        const tb = h('table', {}, h('tr', {}, h('th', { class: 'l' }, ''), t.cols.map((c) => h('th', {}, c.h))));
+        for (let i = 1; i <= t.rows; i++) {
+          const tr = h('tr', {}, h('td', { class: 'l' }, t.label(i)));
+          t.cols.forEach((c, j) => {
+            const off = (v) => (t.offAll && t.offAll(v)) || (t.count && i > nz(v[t.count]));
+            tr.append(h('td', {}, makeInput(c, t.key + '_' + i + '_' + j, off)));
+          });
+          tb.append(tr);
+        }
+        body.append(h('div', { class: 'tbl tin' }, tb));
+        if (t.key === 'vgrp') body.append(h('div', { class: 'row' }, h('div', { class: 'lbl' }, 'Total fans in the groups', h('small', {}, 'Per Group only: must be equal to Number of fans.')), h('div', { class: 'calc', id: 'vent-sum' }, '0')));
+      }
+      wrap.append(h('details', { class: 'card', open: idx < 3 ? '' : false }, h('summary', {}, sec.title), body));
+    });
+    return wrap;
+  }
+
+  function refreshGrey() {
+    const v = state.inputs;
+    for (const k in fieldEls) {
+      const { el, f, off } = fieldEls[k];
+      const isOff = !!(off && off(v));
+      el.disabled = isOff || readOnly();
+      el.classList.toggle('off', isOff);
+      const val = v[k];
+      const bad = !!(!isOff && (!validOf(f, val) || (f.req && (val === undefined || val === ""))));
+      el.classList.toggle('bad', bad);
+      if (document.activeElement !== el) el.value = val === undefined ? '' : val;
+    }
+    const th = document.getElementById('total-houses');
+    if (th) th.textContent = String(nz(v.sites) * nz(v.site_houses));
+    const vs = document.getElementById('vent-sum');
+    if (vs) {
+      let sum = 0; for (let g = 1; g <= 15; g++) if (g <= nz(v.vent_groups)) sum += nz(v['vgrp_' + g + '_0']);
+      vs.textContent = String(sum);
+      vs.classList.toggle('bad', eq(v.vent_type, 'Per Group') && sum !== nz(v.vent_fans));
+    }
+  }
+
+  // ------------------------------------------------------------------ outputs
+  function statusBlock() {
+    const ok = result.missing.length === 0;
+    const adj = Object.keys(result.adjust || {});
+    return h('div', {}, h('span', { class: 'badge ' + (ok ? 'ok' : 'bad') }, result.status),
+      result.warnings.map((w) => h('div', { class: 'warn' }, w)),
+      state.applied && adj.length ? h('div', { class: 'hint' }, 'Layout applied to the order (' + movedCount + ' moved item(s)).') : null);
+  }
+  function summary() {
+    const ord = result.order, tr = result.trays;
+    const tot = ord.reduce((a, r) => a + r.orderQty, 0);
+    const box = h('div', { class: 'card sticky' }, h('div', { class: 'body' },
+      h('h3', { style: 'margin:8px 0 4px;color:var(--navy)' }, 'Order summary'),
+      h('div', { class: 'pill' }, (state.inputs.customer || 'No customer') + ' - ' + result.houses + ' houses'),
+      statusBlock(),
+      h('div', { class: 'metrics' },
+        h('div', { class: 'metric' }, h('b', {}, fmt(tot, 0) + ' m'), h('span', {}, 'Cables to order')),
+        h('div', { class: 'metric' }, h('b', {}, fmt(tr[0].orderQty + tr[1].orderQty, 0) + ' m'), h('span', {}, 'Cable trays (20 + 10 cm)')),
+        h('div', { class: 'metric' }, h('b', {}, fmt(tr[2].orderQty, 0)), h('span', {}, 'Tray supports')),
+        h('div', { class: 'metric' }, h('b', {}, fmt(ord.reduce((a, r) => a + r.net, 0), 0) + ' m'), h('span', {}, 'Net cable (no margin)'))),
+      h('div', { class: 'tbl' }, h('table', { class: 'summ' },
+        h('tr', {}, h('th', { class: 'l' }, 'Cable'), h('th', {}, 'Per house (m)'), h('th', {}, 'Order (m)')),
+        ord.filter((r) => r.orderQty > 0).map((r) => h('tr', {}, h('td', { class: 'l' }, r.item), h('td', {}, fmt(r.perHouse)), h('td', { class: 'ord' }, fmt(r.orderQty, 0)))),
+        tr.filter((r) => r.orderQty > 0).map((r) => h('tr', {}, h('td', { class: 'l' }, r.item), h('td', {}, fmt(r.perHouse)), h('td', { class: 'ord' }, fmt(r.orderQty, 0) + (r.unit === 'pcs' ? ' pcs' : ''))))))));
+    return box;
+  }
+
+  function orderTable() {
+    const heads = ['Item', 'Unit', 'Per house', 'Houses', 'All houses', 'Site-level (all sites)', 'Net total', 'Margin', 'Total incl. margin', 'Pack size', 'Packs to order', 'ORDER QUANTITY', 'Net per site (' + nz(state.inputs.site_houses) + ' houses)'];
+    const t = h('table', {}, h('tr', {}, heads.map((x) => h('th', {}, x))));
+    const secRow = (txt) => h('tr', { class: 'sec' }, h('td', { colspan: '13' }, txt));
+    const line = (r, packEditable, cab) => {
+      const d = r.unit === 'pcs' ? 0 : 1;
+      let pack;
+      if (packEditable) {
+        pack = h('input', { class: 'in', type: 'number', min: '1', step: 'any', style: 'width:80px' });
+        pack.value = r.pack; pack.disabled = readOnly();
+        pack.addEventListener('change', () => { const x = Number(pack.value); if (x > 0) state.packs[cab] = x; else delete state.packs[cab]; update(true); });
+      } else pack = fmt(r.pack, 0);
+      return h('tr', {}, h('td', { class: 'l' }, h('b', {}, r.item)), h('td', {}, r.unit), h('td', {}, dash(r.perHouse, d)), h('td', {}, r.houses),
+        h('td', {}, dash(r.allHouses, d)), h('td', {}, dash(r.siteLevel, d)), h('td', {}, dash(r.net, d)), h('td', {}, (r.margin * 100).toFixed(1) + '%'),
+        h('td', {}, dash(r.withMargin, d)), h('td', {}, pack), h('td', {}, dash(r.packs, 0)), h('td', { class: 'ord' }, dash(r.orderQty, d)), h('td', {}, dash(r.perSite, d)));
+    };
+    t.append(secRow('POWER & CONTROL CABLES'));
+    result.order.forEach((r, i) => t.append(line(r, true, C.CABLES[i])));
+    const sum = (k) => result.order.reduce((a, r) => a + r[k], 0);
+    t.append(h('tr', { class: 'tot' }, h('td', { class: 'l' }, 'Total cables'), h('td'), h('td', {}, fmt(sum('perHouse'))), h('td'), h('td', {}, fmt(sum('allHouses'))), h('td', {}, fmt(sum('siteLevel'))),
+      h('td', {}, fmt(sum('net'))), h('td'), h('td', {}, fmt(sum('withMargin'))), h('td'), h('td'), h('td', {}, fmt(sum('orderQty'))), h('td', {}, fmt(sum('perSite')))));
+    t.append(secRow('CABLE TRAYS & ACCESSORIES'));
+    result.trays.forEach((r) => t.append(line(r, false)));
+    return h('div', { class: 'card' }, h('div', { class: 'body' },
+      h('div', { class: 'printhead' }, h('h2', {}, 'Cable & cable tray order'), h('div', {}, curProject() ? 'Project: ' + curProject().name + ' (' + typeLabel(curProject().type) + ')' : ''), h('div', {}, [state.inputs.customer, state.inputs.offer && 'Offer ' + state.inputs.offer, state.inputs.filenum && 'File ' + state.inputs.filenum].filter(Boolean).join('  |  ')),
+        h('div', {}, result.houses + ' houses (' + nz(state.inputs.sites) + ' sites x ' + nz(state.inputs.site_houses) + ')  |  House ' + nz(state.inputs.length) + ' x ' + nz(state.inputs.width) + ' m')),
+      h('div', { class: 'noprint' }, statusBlock()),
+      h('div', { class: 'tbl' }, t),
+      h('div', { class: 'hint' }, 'ORDER QUANTITY = total including margin, rounded up to whole coils / pieces. Change the pack size (yellow) to what the supplier sells. Site-level cables (ACA alarm, COM bus) are calculated once per site and multiplied by the number of sites.')));
+  }
+
+  function cableCalc() {
+    const t = h('table', {}, h('tr', {}, ['System', 'Item', 'Qty', 'Distance (m)', 'Type', 'Option'].concat(C.CABLES).map((x) => h('th', {}, x))));
+    for (const sec of result.sections) {
+      const rows = sec.rows.filter((r) => C.CABLES.some((c) => Math.abs(r.cab[c]) > 1e-9));
+      if (!rows.length) continue;
+      t.append(h('tr', { class: 'sec' }, h('td', { colspan: String(6 + C.CABLES.length) }, sec.title)));
+      for (const r of rows) t.append(h('tr', {}, h('td', { class: 'l' }, r.system), h('td', { class: 'l' }, r.item), h('td', {}, r.qty === null ? '' : fmt(r.qty, 2)),
+        h('td', {}, r.dist === null ? '' : fmt(r.dist, 1)), h('td', {}, r.type || ''), h('td', {}, r.option === null || r.option === '' ? '' : String(r.option)), C.CABLES.map((c) => h('td', {}, dash(r.cab[c])))));
+    }
+    if (Object.keys(result.adjust || {}).length) t.append(h('tr', { class: 'sec' }, h('td', { colspan: String(6 + C.CABLES.length) }, 'LAYOUT ADJUSTMENT (items moved in the drawing)')), h('tr', {}, h('td', { class: 'l' }, 'Layout'), h('td', { class: 'l' }, 'Moved items'), h('td'), h('td'), h('td'), h('td'), C.CABLES.map((c) => h('td', {}, dash((result.adjust || {})[c] || 0)))));
+    t.append(h('tr', { class: 'tot' }, h('td', { class: 'l', colspan: '6' }, 'TOTAL PER HOUSE (m)'), C.CABLES.map((c) => h('td', {}, dash(result.house[c])))));
+    t.append(h('tr', { class: 'sec' }, h('td', { colspan: String(6 + C.CABLES.length) }, 'SITE-LEVEL CABLES - once per site')));
+    for (const r of result.siteRows) t.append(h('tr', {}, h('td', { class: 'l' }, 'Site'), h('td', { class: 'l' }, r.item), h('td'), h('td', {}, fmt(r.dist, 1)), h('td'), h('td', {}, r.option || ''), C.CABLES.map((c) => h('td', {}, dash(r.cab[c] || 0)))));
+    t.append(h('tr', { class: 'tot' }, h('td', { class: 'l', colspan: '6' }, 'TOTAL PER SITE (m)'), C.CABLES.map((c) => h('td', {}, dash(result.site[c])))));
+    return h('div', { class: 'card' }, h('div', { class: 'body' }, h('div', { class: 'hint' }, 'One row per piece of equipment (only rows with cable are shown). The cable columns are meters per house; site rows are meters per site.'), h('div', { class: 'tbl' }, t)));
+  }
+
+  // ------------------------------------------------------------------ settings (admin only, stored on the server)
+  let rules = null, rulesTimer = null;
+  function settingsView() {
+    const wrap = h('div', { class: 'settings' });
+    if (!rules) {
+      wrap.append(h('div', { class: 'hint' }, 'Loading the rules...'));
+      CL.getRules().then((r) => { rules = r; if (tab === 'set') renderMain(); }).catch((e) => { wrap.textContent = 'Could not load the rules: ' + errText(e); });
+      return wrap;
+    }
+    const st = h('span', { class: 'saved' });
+    for (const g of rules.meta || []) {
+      const body = h('div', { class: 'body' });
+      for (const [k, label, unit, note] of g.items) {
+        const el = h('input', { class: 'in', type: 'number', step: 'any', min: '0' });
+        const cur = rules.settings[k];
+        el.value = cur === undefined ? '' : (k === 'Margin' ? +(cur * 100).toFixed(4) : cur);
+        el.addEventListener('input', () => {
+          const x = Number(el.value);
+          if (el.value === '' || !isFinite(x) || x < 0) { el.classList.add('bad'); return; }
+          el.classList.remove('bad');
+          rules.settings[k] = k === 'Margin' ? x / 100 : x;
+          st.textContent = 'Saving...'; st.className = 'saved';
+          clearTimeout(rulesTimer);
+          rulesTimer = setTimeout(() => CL.saveSettings(rules.settings)
+            .then(() => { st.textContent = 'Saved. All users get the new rules.'; return recompute(true); })
+            .catch((e) => { st.textContent = 'Not saved: ' + errText(e); st.className = 'saved bad'; }), 600);
+        });
+        body.append(h('div', { class: 'row' }, h('div', { class: 'lbl' }, label, note ? h('small', {}, note) : ''), el, h('span', { class: 'pill' }, k === 'Margin' ? '%' : unit)));
+      }
+      wrap.append(h('div', { class: 'card' }, h('div', { class: 'body' }, h('h3', { style: 'color:var(--navy);margin:8px 0' }, g.title), body)));
+    }
+    const lists = h('div', { class: 'body' }, h('h3', { style: 'color:var(--navy);margin:8px 0' }, 'Dropdown lists (one item per line)'));
+    for (const [k, label] of [['brands', 'Fan brands'], ['lamps', 'Lamp types']]) {
+      const ta = h('textarea', { class: 'in' });
+      ta.value = state.lists[k].join('\n');
+      ta.addEventListener('change', () => {
+        state.lists[k] = ta.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 30);
+        CL.saveLists(state.lists).then(() => { st.textContent = 'Lists saved.'; st.className = 'saved'; }).catch((e) => { st.textContent = 'Not saved: ' + errText(e); st.className = 'saved bad'; });
+      });
+      lists.append(h('div', { class: 'row' }, h('div', { class: 'lbl' }, label), ta));
+    }
+    wrap.append(h('div', { class: 'card' }, lists));
+    wrap.append(h('div', { class: 'hint' }, 'Only the admin sees this page. The rules are kept on the server and apply to every user and every project. ', st));
+    return wrap;
+  }
+
+  // ------------------------------------------------------------------ shell
+  let formNode = null;
+  function banner(text, cls) { return h('div', { class: 'hint noprint banner ' + (cls || '') }, text); }
+  function renderMain() {
+    const main = document.getElementById('main');
+    main.textContent = '';
+    greyRules.length = 0;
+    if (tab === 'set' && !isAdmin()) tab = 'dash';
+    if (tab === 'calc' && !isAdmin()) tab = 'dash';
+    const p = curProject();
+    if (tab !== 'projects' && !p) main.append(banner(h('span', {}, 'This work is not saved in a project. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); go('projects'); } }, 'Open Projects'), ' to save it under a customer.')));
+    if (tab !== 'projects' && p && readOnly()) main.append(banner(p.status === 'Approved' ? 'This project is approved by the admin. It is read-only.' : 'This project is locked by the admin. It is read-only.', 'lockb'));
+    if (calcFailed && tab !== 'projects' && tab !== 'set') main.append(banner(result.status, 'errb'));
+    if (tab === 'dash') {
+      formNode = buildForm();
+      const side = h('div', { id: 'side' }, summary());
+      main.append(h('div', { class: 'dash' }, formNode, side));
+      refreshGrey();
+    } else if (tab === 'projects') main.append(projectsView());
+    else if (tab === 'layout') { const root = h('div'); main.append(root); window.LayoutView.mount(root, layoutCtx); window.LayoutView.refreshApplied();
+    } else if (tab === 'order') main.append(orderTable());
+    else if (tab === 'calc') main.append(cableCalc());
+    else main.append(settingsView());
+  }
+
+  // ------------------------------------------------------------------ projects
+  const dateOf = (ts) => new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function emptyData(customerName) {
+    return { inputs: customerName ? { customer: customerName } : {}, packs: {}, layout: { moves: {}, applied: false, opt: { hw: 10, rec: 30 } } };
+  }
+  function go(newTab) { tab = newTab; renderTabs(); renderMain(); renderHeader(); }
+  function fail(e) { alert(errText(e)); }
+  async function openProject(id) {
+    await save();
+    let p = store.projects.find((x) => x.id === id); if (!p) return;
+    try { const fresh = await CL.getProject(id); if (fresh) { Object.assign(p, fresh); } } catch (e) { /* use what we have */ }
+    store.currentId = id; remember();
+    adopt(p.data || emptyData()); setSaved(readOnly() ? 'Read-only' : 'Saved');
+    tab = 'dash'; renderTabs(); renderHeader(); renderMain();
+    if (await recompute()) renderMain();
+  }
+  async function closeProject() {
+    await save(); store.currentId = null; remember();
+    adopt(emptyData()); setSaved('');
+    await recompute(); go('projects');
+  }
+  async function reload() {
+    try { const all = await CL.loadAll(); store.customers = all.customers; store.projects = all.projects; }
+    catch (e) { alert('Could not load the projects: ' + errText(e)); }
+  }
+  async function addProject(customerId, name, type, data) {
+    const c = store.customers.find((x) => x.id === customerId); if (!c) return null;
+    const p = await CL.addProject({ customerId, name: name.trim(), type, data: data || emptyData(c.name) });
+    store.projects.push(p); return p;
+  }
+  function projectsView() {
+    const wrap = h('div', { style: 'max-width:1040px;margin:0 auto' });
+    const q = h('input', { class: 'in', type: 'text', placeholder: 'Search customers and projects', style: 'text-align:left;max-width:360px;background:#fff' });
+    q.value = projectsView.q || '';
+    q.addEventListener('input', () => { projectsView.q = q.value; renderMain(); const n = document.querySelector('#main input[type=text]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+    wrap.append(h('div', { style: 'display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap' }, h('h2', { style: 'margin:0;color:var(--navy);flex:1' }, 'Customers and projects'),
+      h('button', { class: 'pbtn2', onclick: async () => { await reload(); renderMain(); renderHeader(); } }, 'Refresh'), q));
+
+    // add customer
+    const cn = h('input', { class: 'in', type: 'text', placeholder: 'Customer name', style: 'text-align:left;background:#fff' });
+    const cc = h('input', { class: 'in', type: 'text', placeholder: 'Country', style: 'text-align:left;background:#fff' });
+    const cnote = h('input', { class: 'in', type: 'text', placeholder: 'Notes', style: 'text-align:left;background:#fff' });
+    const cerr = h('span', { class: 'warn', style: 'margin-left:8px' });
+    wrap.append(h('details', { class: 'card', open: store.customers.length ? false : '' }, h('summary', {}, 'Add customer'), h('div', { class: 'body' },
+      h('div', { style: 'display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:8px;align-items:center' }, cn, cc, cnote,
+        h('button', { class: 'pbtn', onclick: async () => {
+          if (!cn.value.trim()) { cerr.textContent = 'Enter the customer name.'; return; }
+          if (store.customers.some((c) => c.name.toLowerCase() === cn.value.trim().toLowerCase())) { cerr.textContent = 'This customer already exists.'; return; }
+          try { store.customers.push(await CL.addCustomer({ name: cn.value.trim(), country: cc.value.trim(), notes: cnote.value.trim() })); renderMain(); } catch (e) { cerr.textContent = errText(e); }
+        } }, 'Add customer')), cerr)));
+
+    // save the current unsaved work as a project
+    const hasWork = !curProject() && Object.keys(state.inputs).length > 0;
+    if (hasWork && store.customers.length) {
+      const sel = h('select', { class: 'in', style: 'background:#fff' }, store.customers.map((c) => h('option', { value: c.id }, c.name)));
+      const nm = h('input', { class: 'in', type: 'text', placeholder: 'Project name', style: 'text-align:left;background:#fff' });
+      const ty = h('select', { class: 'in', style: 'background:#fff' }, TYPES.filter((x) => x.ready).map((x) => h('option', { value: x.id }, x.label)));
+      wrap.append(h('div', { class: 'card' }, h('div', { class: 'body' }, h('b', {}, 'Save the current work as a project'),
+        h('div', { style: 'display:grid;grid-template-columns:1.5fr 1.5fr 1fr auto;gap:8px;margin-top:8px' }, sel, nm, ty,
+          h('button', { class: 'pbtn', onclick: async () => {
+            if (!nm.value.trim()) { nm.classList.add('bad'); return; }
+            try { const p = await addProject(sel.value, nm.value, ty.value, JSON.parse(JSON.stringify(snapshot()))); try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } await openProject(p.id); } catch (e) { fail(e); }
+          } }, 'Save as project')))));
+    }
+
+    const needle = (projectsView.q || '').toLowerCase();
+    const customers = store.customers.slice().sort((a, b) => a.name.localeCompare(b.name));
+    let shown = 0;
+    for (const c of customers) {
+      const projs = store.projects.filter((p) => p.customerId === c.id).sort((a, b) => b.updated - a.updated);
+      const match = !needle || c.name.toLowerCase().includes(needle) || projs.some((p) => p.name.toLowerCase().includes(needle));
+      if (!match) continue;
+      shown++;
+      const list = projs.filter((p) => !needle || c.name.toLowerCase().includes(needle) || p.name.toLowerCase().includes(needle));
+      const tb = h('table', {}, h('tr', {}, ['Project', 'Type', 'Status', 'Updated', ''].map((x, i) => h('th', { class: i === 0 ? 'l' : '' }, x))));
+      for (const p of list) {
+        const frozen = !isAdmin() && (p.locked || p.status === 'Approved');
+        const st = h('select', { class: 'in', style: 'background:#fff;padding:2px' }, STATUSES.map((s) => h('option', { value: s, disabled: s === 'Approved' && !isAdmin() ? '' : false }, s)));
+        st.value = p.status || 'Draft'; st.disabled = frozen;
+        st.addEventListener('change', async () => { try { Object.assign(p, await CL.updateProject(p.id, { status: st.value })); renderMain(); renderHeader(); if (p.id === store.currentId) setSaved(readOnly() ? 'Read-only' : 'Saved'); } catch (e) { st.value = p.status; fail(e); } });
+        const act = h('tr', { class: 'act', hidden: '' }, h('td', { colspan: '5' }));
+        const tools = [h('button', { class: 'pbtn', onclick: () => openProject(p.id) }, 'Open'), ' ',
+          h('button', { class: 'pbtn2', onclick: () => toggleActivity(p, act) }, 'Activity'), ' ',
+          h('button', { class: 'pbtn2', onclick: async () => { const n = prompt('Name of the copy', p.name + ' copy'); if (n && n.trim()) { try { await save(); await addProject(c.id, n, p.type, JSON.parse(JSON.stringify(p.data || emptyData(c.name)))); renderMain(); } catch (e) { fail(e); } } } }, 'Duplicate')];
+        if (!frozen) tools.push(' ', h('button', { class: 'pbtn2', onclick: async () => { const n = prompt('New project name', p.name); if (n && n.trim()) { try { Object.assign(p, await CL.updateProject(p.id, { name: n.trim() })); renderMain(); renderHeader(); } catch (e) { fail(e); } } } }, 'Rename'));
+        if (isAdmin()) {
+          tools.push(' ', h('button', { class: 'pbtn2', onclick: async () => { try { Object.assign(p, await CL.updateProject(p.id, { locked: !p.locked })); renderMain(); } catch (e) { fail(e); } } }, p.locked ? 'Unlock' : 'Lock'));
+          tools.push(' ', h('button', { class: 'pbtn2 del', onclick: async () => {
+            if (!confirm('Delete the project "' + p.name + '"? This cannot be undone.')) return;
+            try { await CL.deleteProject(p.id); store.projects = store.projects.filter((x) => x.id !== p.id); if (store.currentId === p.id) { store.currentId = null; remember(); adopt(emptyData()); await recompute(); } renderMain(); renderHeader(); } catch (e) { fail(e); }
+          } }, 'Delete'));
+        }
+        tb.append(h('tr', { class: p.id === store.currentId ? 'cur' : '' },
+          h('td', { class: 'l' }, h('b', {}, p.name), p.locked ? h('span', { class: 'badge bad', style: 'margin-left:8px' }, 'locked') : '', p.id === store.currentId ? h('span', { class: 'badge ok', style: 'margin-left:8px' }, 'open') : ''),
+          h('td', {}, typeLabel(p.type)), h('td', {}, st), h('td', {}, dateOf(p.updated), p.updatedBy ? h('small', { style: 'display:block;color:var(--mut)' }, CL.who(p.updatedBy)) : ''),
+          h('td', { style: 'white-space:nowrap' }, tools)), act);
+      }
+      const pn = h('input', { class: 'in', type: 'text', placeholder: 'New project name', style: 'text-align:left;background:#fff' });
+      const pt = h('select', { class: 'in', style: 'background:#fff' }, TYPES.map((x) => h('option', { value: x.id, disabled: x.ready ? false : '' }, x.label + (x.ready ? '' : ' (rules not added yet)'))));
+      const body = h('div', { class: 'body' },
+        c.country || c.notes ? h('div', { class: 'hint' }, [c.country, c.notes].filter(Boolean).join(' - ')) : null,
+        list.length ? h('div', { class: 'tbl' }, tb) : h('div', { class: 'hint' }, 'No projects yet.'),
+        h('div', { style: 'display:grid;grid-template-columns:2fr 1.4fr auto;gap:8px;margin-top:10px' }, pn, pt,
+          h('button', { class: 'pbtn', onclick: async () => {
+            if (!pn.value.trim()) { pn.classList.add('bad'); return; }
+            try { const p = await addProject(c.id, pn.value, pt.value); await openProject(p.id); } catch (e) { fail(e); }
+          } }, 'New project')));
+      const head = [c.name + '  ', h('span', { class: 'pill' }, projs.length + (projs.length === 1 ? ' project' : ' projects')),
+        h('button', { class: 'pbtn2', style: 'margin-left:12px', onclick: async (e) => { e.preventDefault(); const n = prompt('Customer name', c.name); if (n && n.trim()) { try { Object.assign(c, await CL.updateCustomer(c.id, { name: n.trim() })); renderMain(); renderHeader(); } catch (x) { fail(x); } } } }, 'Rename')];
+      if (isAdmin()) head.push(' ', h('button', { class: 'pbtn2 del', onclick: async (e) => {
+        e.preventDefault();
+        if (!confirm('Delete the customer "' + c.name + '"' + (projs.length ? ' and its ' + projs.length + ' project(s)' : '') + '? This cannot be undone.')) return;
+        try {
+          for (const p of projs) await CL.deleteProject(p.id);
+          await CL.deleteCustomer(c.id);
+          store.projects = store.projects.filter((x) => x.customerId !== c.id); store.customers = store.customers.filter((x) => x.id !== c.id);
+          if (!curProject()) { store.currentId = null; remember(); } renderMain(); renderHeader();
+        } catch (x) { fail(x); }
+      } }, 'Delete'));
+      wrap.append(h('details', { class: 'card', open: '' }, h('summary', {}, head), body));
+    }
+    if (!shown) wrap.append(h('div', { class: 'card' }, h('div', { class: 'body' }, h('h3', { style: 'color:var(--navy);margin:8px 0' }, store.customers.length ? 'No match' : 'Start with your first customer'),
+      h('p', { class: 'hint' }, store.customers.length ? 'Try another search.' : 'Add a customer above, then create a project for it. Every project keeps its own inputs, layout and order.'))));
+    return wrap;
+  }
+
+  // history and comments of one project
+  async function toggleActivity(p, row) {
+    if (!row.hidden) { row.hidden = true; return; }
+    row.hidden = false;
+    const cell = row.firstChild; cell.textContent = 'Loading...';
+    try {
+      const [hist, com] = await Promise.all([CL.historyOf(p.id), CL.commentsOf(p.id)]);
+      cell.textContent = '';
+      const box = h('textarea', { class: 'in', placeholder: 'Write a comment', style: 'text-align:left;min-height:48px;background:#fff' });
+      const comments = h('div', { class: 'acol' }, h('b', {}, 'Comments'),
+        com.length ? com.map((x) => h('div', { class: 'cmt' }, h('small', {}, CL.who(x.by) + ' - ' + dateOf(Date.parse(x.at))), h('div', {}, x.body),
+          (isAdmin() || x.by === (CL.me() || {}).id) ? h('a', { href: '#', onclick: async (e) => { e.preventDefault(); try { await CL.deleteComment(x.id); row.hidden = true; toggleActivity(p, row); } catch (er) { fail(er); } } }, 'delete') : null)) : h('div', { class: 'hint' }, 'No comments yet.'),
+        box, h('button', { class: 'pbtn', onclick: async () => { const t = box.value.trim(); if (!t) return; try { await CL.addComment(p.id, t); row.hidden = true; toggleActivity(p, row); } catch (e) { fail(e); } } }, 'Add comment'));
+      const history = h('div', { class: 'acol' }, h('b', {}, 'History'),
+        hist.length ? h('ul', {}, hist.map((x) => h('li', {}, dateOf(Date.parse(x.at)) + ' - ' + CL.who(x.by) + ' - ' + x.action))) : h('div', { class: 'hint' }, 'No history yet.'));
+      cell.append(h('div', { class: 'activity' }, comments, history));
+    } catch (e) { cell.textContent = 'Could not load: ' + errText(e); }
+  }
+
+  function renderHeader() {
+    const p = curProject(), c = p && store.customers.find((x) => x.id === p.customerId);
+    document.getElementById('title').textContent = 'Cable Calculator ' + (p ? typeLabel(p.type) : 'Broiler');
+    const el = document.getElementById('proj');
+    el.textContent = '';
+    if (p) el.append(h('span', { class: 'chip2' }, (c ? c.name + '  /  ' : '') + p.name), h('span', { id: 'saved', class: 'saved' }), h('button', { class: 'xbtn', title: 'Close the project', onclick: closeProject }, 'Close'));
+    const u = document.getElementById('user'), m = CL.me();
+    u.textContent = '';
+    if (m) u.append(h('span', { class: 'who' }, m.email, h('small', {}, isAdmin() ? 'admin' : 'logistics')), h('button', { onclick: async () => { await save(); CL.signOut(); } }, 'Sign out'));
+    const ro = readOnly();
+    for (const id of ['b-sample', 'b-import']) { const b = document.getElementById(id); if (b) b.disabled = ro; }
+  }
+
+  function renderTabs() {
+    const nav = document.getElementById('tabs');
+    nav.textContent = '';
+    const tabs = [['projects', 'Projects'], ['dash', 'Dashboard'], ['layout', 'Layout'], ['order', 'Order']];
+    if (isAdmin()) tabs.push(['calc', 'Cable calc'], ['set', 'Settings']);
+    for (const [id, label] of tabs)
+      nav.append(h('button', { class: tab === id ? 'on' : '', onclick: () => { tab = id; renderTabs(); renderMain(); } }, label));
+  }
+
+  let calcTimer = null;
+  function update(rerender, rebuildForm) {
+    if (rebuildForm) renderMain();
+    else if (tab === 'dash') refreshGrey();
+    clearTimeout(calcTimer);
+    calcTimer = setTimeout(() => recompute().then((ok) => {
+      if (!ok) return;
+      if (tab === 'dash') { refreshGrey(); const side = document.getElementById('side'); if (side) { side.textContent = ''; side.append(summary()); } }
+      else if (tab === 'order' || tab === 'calc' || (tab === 'layout' && rebuildForm)) renderMain();
+    }), 250);
+    queueSave();
+  }
+
+  function resetLayout() { for (const k in state.moves) delete state.moves[k]; state.applied = false; }
+  function download(name, text) {
+    const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name });
+    document.body.append(a); a.click(); a.remove();
+  }
+  function bind() {
+    const $ = (id) => document.getElementById(id);
+    $('b-sample').onclick = () => { if (readOnly()) return; if (confirm(curProject() ? 'Replace the data of the open project with the sample farm?' : 'Replace the current data with the sample farm?')) { state.inputs = Object.assign({}, window.__SAMPLE__); resetLayout(); update(false, true); } };
+    $('b-export').onclick = () => download(((state.inputs.customer || 'farm').toString().replace(/[^\w .-]+/g, '') || 'farm') + '.poultec.json',
+      JSON.stringify(Object.assign({ app: 'poultec-cable-calculator', version: '2.1' }, snapshot()), null, 2));
+    $('b-import').onclick = () => { if (!readOnly()) $('f-import').click(); };
+    $('f-import').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const o = JSON.parse(r.result); if (!o || typeof o !== 'object' || !o.inputs) throw new Error('bad'); if (curProject() && !confirm('Replace the data of the open project with the data of this file?')) return; adopt(o); update(false, true); } catch (x) { alert('This file is not a Poultec calculator file.'); } };
+      r.readAsText(f); e.target.value = '';
+    };
+    $('b-print').onclick = () => { tab = 'order'; renderTabs(); renderMain(); window.print(); };
+    $('b-printlay').onclick = () => {
+      if (!(nz(state.inputs.length) > 0 && nz(state.inputs.width) > 0)) { alert('Enter the length and width of the house first.'); return; }
+      tab = 'layout'; renderTabs(); renderMain(); window.LayoutView.print();
+    };
+    window.addEventListener('beforeunload', () => { if (saveTimer) save(); });
+  }
+
+  // ------------------------------------------------------------------ start: sign in, then load
+  bind();
+  CL.start(async () => {
+    document.getElementById('main').textContent = 'Loading...';
+    try { const l = await CL.getLists(); for (const k of ['brands', 'lamps']) if (Array.isArray(l[k]) && l[k].length) state.lists[k] = l[k].map(String); } catch (e) { /* keep the default lists */ }
+    await reload();
+    let last = null; try { last = localStorage.getItem(LAST); } catch (e) { /* ignore */ }
+    renderTabs(); renderHeader();
+    if (last && store.projects.some((p) => p.id === last)) { await openProject(last); return; }
+    loadScratch();
+    await recompute();
+    renderTabs(); renderMain(); renderHeader();
+  });
+})();
+</script>
+</body></html>
